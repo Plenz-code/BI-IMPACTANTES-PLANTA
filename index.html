@@ -615,6 +615,8 @@ body { -webkit-overflow-scrolling: touch; }
           <div class="kpi-value" id="dpDFBritMov" style="font-size:18px">—</div>
         </div>
       </div>
+      <!-- Localidade de britagem do dia (colunas Localidade / Classe de material) -->
+      <div id="dpBritMovLocal" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:12px"></div>
 
       <!-- Separador — Britagem Global (Fixa + Móvel somadas) -->
       <div style="display:flex;align-items:center;gap:8px;margin:12px 0 6px">
@@ -1087,74 +1089,39 @@ body { -webkit-overflow-scrolling: touch; }
     <button class="filtro-reset" onclick="resetBalanco()">↺ Mês inteiro</button>
   </div>
 
-  <!-- Estoque por pilha (individual + geral), cada um com composição de material -->
-  <div style="font-size:10px;color:#666;margin-bottom:4px">📦 Estoque físico atual — saldo inicial = fechamento de Agosto/2026 + movimento do período selecionado (fechamento de Setembro ainda não incorporado). Composição de material reflete só a entrada do período (o saldo inicial não tem detalhamento por material).</div>
-  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:10px" class="bm-kpi-grid">
-    <div class="kpi-card" style="--cor:#4caf50">
-      <div class="kpi-label">Estoque — Pátio Alimentação</div>
-      <div class="kpi-value" id="bmKpiEstPatio" style="color:#4caf50;font-size:20px">—</div>
-      <div class="kpi-sub" id="bmKpiEstPatioSub"></div>
-      <div class="kpi-sub" id="bmKpiEstPatioAgoSet" style="font-size:12px;font-weight:700;color:#e8e8e8"></div>
-      <div style="margin-top:6px" id="bmMatEstPatio"></div>
+  <!-- Estoque físico: voo de drone (ESTOQUE_VOO) + movimento depois do voo.
+       Separado em minério bruto (por pilha e classe) e material britado (por local e classe). -->
+  <div class="chart-title" style="margin:2px 0 6px">⛏️ Minério bruto — estoque por pilha e classe</div>
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:10px" class="bm-kpi-grid" id="bmBrutoCards"></div>
+
+  <div class="chart-title" style="margin:2px 0 6px">🪨 Material britado — estoque por local e classe</div>
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:10px" class="bm-kpi-grid" id="bmBritadoCards"></div>
+
+  <!-- A conta de cada pilha, desde o voo -->
+  <div class="imp-section">
+    <div class="imp-header">🧮 Conta do estoque desde o voo <span id="bmContaAte" style="font-size:11px;color:#888;font-weight:400"></span></div>
+    <div style="overflow-x:auto">
+      <table class="imp-table" style="font-size:12px">
+        <thead><tr><th>Minério bruto</th><th style="text-align:right">Voo</th><th style="text-align:right">+ Caminhões</th><th style="text-align:right">− Caminhões</th><th style="text-align:right">− Britador Fixo</th><th style="text-align:right">− Britador Móvel</th><th style="text-align:right">= Estoque</th></tr></thead>
+        <tbody id="bmContaBruto"></tbody>
+      </table>
+      <table class="imp-table" style="font-size:12px;margin-top:10px">
+        <thead><tr><th>Material britado</th><th style="text-align:right">Voo</th><th style="text-align:right">+ Caminhões</th><th style="text-align:right">− Caminhões</th><th style="text-align:right">+ Britador Fixo</th><th style="text-align:right">+ Britador Móvel</th><th style="text-align:right">− Moagem</th><th style="text-align:right">= Estoque</th></tr></thead>
+        <tbody id="bmContaBritado"></tbody>
+      </table>
     </div>
-    <div class="kpi-card" style="--cor:#00bcd4">
-      <div class="kpi-label">Estoque — Pilha Formiguinha</div>
-      <div class="kpi-value" id="bmKpiEstFormig" style="color:#00bcd4;font-size:20px">—</div>
-      <div class="kpi-sub" id="bmKpiEstFormigSub"></div>
-      <div class="kpi-sub" id="bmKpiEstFormigAgoSet" style="font-size:12px;font-weight:700;color:#e8e8e8"></div>
-      <div style="margin-top:6px" id="bmMatEstFormig"></div>
-    </div>
-    <div class="kpi-card" style="--cor:#9b59b6">
-      <div class="kpi-label">Estoque — Pátio C2</div>
-      <div class="kpi-value" id="bmKpiEstC2" style="color:#9b59b6;font-size:20px">—</div>
-      <div class="kpi-sub" id="bmKpiEstC2Sub"></div>
-      <div class="kpi-sub" id="bmKpiEstC2AgoSet" style="font-size:12px;font-weight:700;color:#e8e8e8"></div>
-      <div style="margin-top:6px" id="bmMatEstC2"></div>
-    </div>
-    <div class="kpi-card" style="--cor:#ff7043">
-      <div class="kpi-label">Estoque — Pátio Britados</div>
-      <div class="kpi-value" id="bmKpiEstBrit" style="color:#ff7043;font-size:20px">—</div>
-      <div class="kpi-sub" id="bmKpiEstBritSub"></div>
-      <div class="kpi-sub" id="bmKpiEstBritAgoSet" style="font-size:12px;font-weight:700;color:#e8e8e8"></div>
-      <div class="kpi-sub" style="font-size:9px;color:#666">consumo: Britador Móvel</div>
-      <div style="margin-top:6px" id="bmMatEstBrit"></div>
-    </div>
-    <div class="kpi-card" style="--cor:#e8b923">
-      <div class="kpi-label">🌐 Estoque Geral — Total</div>
-      <div class="kpi-value" id="bmKpiEstGeral" style="color:#e8b923;font-size:20px">—</div>
-      <div class="kpi-sub" id="bmKpiEstGeralSub">4 pilhas somadas</div>
-      <div class="kpi-sub" id="bmKpiEstGeralAgoSet" style="font-size:12px;font-weight:700;color:#e8e8e8"></div>
-      <div style="margin-top:6px" id="bmMatEstGeral"></div>
-    </div>
+    <div id="bmContaAviso" style="font-size:11px;color:#e8a020;margin-top:6px"></div>
   </div>
 
-  <!-- Estoque acumulado -->
-  <div class="chart-card" style="margin-bottom:10px">
-    <div class="chart-title">📦 Estoque no Pátio de Alimentação do Britador</div>
-    <div style="height:260px"><canvas id="bmEstoqueChart"></canvas></div>
-  </div>
-
-  <!-- Estoque Britado — calculado via produção (Britagem Fixa+Móvel x Moagem), não via caminhão -->
-  <div class="chart-card" style="margin-bottom:10px">
-    <div class="chart-title">📦 Estoque de Material Britado <span style="font-size:10px;color:#666;font-weight:400">(britagem produzida − moagem consumida, no período)</span></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px" class="bm-britprod-inner">
-      <div class="kpi-card" style="--cor:#ff9800">
-        <div class="kpi-label">Britado (Fixa + Móvel)</div>
-        <div class="kpi-value" id="bmKpiBritProd" style="color:#ff9800">—</div>
-        <div class="kpi-sub">produzido no período</div>
-      </div>
-      <div class="kpi-card" style="--cor:#B09D7C">
-        <div class="kpi-label">Consumido pela Moagem</div>
-        <div class="kpi-value" id="bmKpiBritCons" style="color:#B09D7C">—</div>
-        <div class="kpi-sub">L1 + L2 + L3 no período</div>
-      </div>
-      <div class="kpi-card" style="--cor:#26a69a">
-        <div class="kpi-label">Estoque Britado</div>
-        <div class="kpi-value" id="bmKpiBritSaldo" style="color:#26a69a">—</div>
-        <div class="kpi-sub" id="bmKpiBritSaldoSub"></div>
-      </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px" class="bm-bottom-grid">
+    <div class="chart-card">
+      <div class="chart-title">📦 Estoque de minério bruto por pilha (fim do dia)</div>
+      <div style="height:260px"><canvas id="bmEstoqueChart"></canvas></div>
     </div>
-    <div style="height:220px;margin-top:10px"><canvas id="bmEstoqueBritChart"></canvas></div>
+    <div class="chart-card">
+      <div class="chart-title">📦 Estoque de material britado por local (fim do dia)</div>
+      <div style="height:260px"><canvas id="bmEstoqueBritChart"></canvas></div>
+    </div>
   </div>
 
   <div class="footer">🏭 Planta de Beneficiamento Santa Felicidade &nbsp;|&nbsp; Balanço de Massa &nbsp;|&nbsp; Dez/2026</div>
@@ -2456,19 +2423,35 @@ function handleFile(f, keepView) {
         const ws = wb.Sheets['Britador Móvel'];
         if (!ws) { BRIT_MOVEL = out; return; }
         const rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:null, raw:true});
+        // Colunas "Localidade" e "Classe de material" (achadas pelo cabeçalho, em
+        // qualquer posição): onde e o que o Móvel britou em cada turno. Usadas no
+        // Dashboard (card do Móvel) e no Balanço de Massa (de qual pilha bruta ele
+        // consumiu, qual classe, e onde ficou o britado).
+        const cab = (rows[0] || []).map(h => String(h||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase());
+        const colLocal  = cab.findIndex(h => h.includes('LOCALIDADE'));
+        const colClasse = cab.findIndex(h => h.includes('CLASSE'));
         let ultimaData = null;
+        const turnosDia = {}; // data -> [{turno, local, classe, t}] (lançamentos de turno)
         rows.slice(1).forEach(r => {
           const c0 = r[0];
           const data = fmtDate(c0);
           if (data) {
             ultimaData = data;
+            const prodT = typeof r[5]==='number' ? r[5] : 0;
+            if (prodT > 0) {
+              (turnosDia[data] = turnosDia[data] || []).push({
+                turno:  cleanStr(r[1]).replace(/^[^A-Za-zÀ-ú]+/, ''),   // "☀ Diurno" → "Diurno"
+                local:  colLocal  >= 0 ? cleanStr(r[colLocal])  : '',
+                classe: colClasse >= 0 ? cleanStr(r[colClasse]) : '',
+                t: prodT });
+            }
           } else if (typeof c0 === 'string' && c0.toUpperCase().indexOf('TOTAL GLOBAL') >= 0 && ultimaData) {
             const conch = typeof r[4]==='number' ? r[4] : 0;
             const prod  = typeof r[5]==='number' ? r[5] : 0;
             const hOp   = typeof r[6]==='number' ? r[6] : 0;
             const hPa   = typeof r[7]==='number' ? r[7] : 0;
             if (conch > 0 || prod > 0 || hOp > 0 || hPa > 0) {
-              out[ultimaData] = { conch, prod, hOp, hPa };
+              out[ultimaData] = { conch, prod, hOp, hPa, turnos: turnosDia[ultimaData] || [] };
             }
           }
         });
@@ -2485,9 +2468,10 @@ function handleFile(f, keepView) {
         const outC2     = {}; // data -> {entrada, saida, viagensIn, viagensOut, material:{produto:ton}}
         const outBrit   = {}; // data -> {entrada, saida, viagensIn, viagensOut, material:{produto:ton}}
         const outRet    = []; // [{data, hora, equip, operador, origem, produto, destino, ton}] — viagens de retomada
+        const outViag   = []; // [{ts, data, origem, destino, produto, ton}] — viagens que entram/saem dos 4 pátios
         // A partir de Set/2026, a Movimentação Mina passou a ser separada por mês
-        // (a planta só mantém o mês corrente nessa aba). O histórico de meses
-        // anteriores fica congelado como saldo inicial — ver SALDO_INICIAL_AGOSTO.
+        // (a planta só mantém o mês corrente nessa aba). O estoque inicial
+        // vem do voo de drone — ver ESTOQUE_VOO.
         // Escolhe a aba do MÊS DA PLANILHA ("Movimentação Mina Outubro" etc.),
         // pelo mês da primeira data da aba Resumo — assim a virada de mês não
         // exige mexer no código. Fallback: aba de mês mais recente existente,
@@ -2508,7 +2492,7 @@ function handleFile(f, keepView) {
           for (let i = 11; i >= 0 && !nomeAbaMov; i--) nomeAbaMov = abaMov(MESES_PT[i]);
         }
         const ws = (nomeAbaMov && wb.Sheets[nomeAbaMov]) || wb.Sheets['Movimentação Mina'];
-        if (!ws) { MINA_ENTRADA = outPatio; MINA_FORMIGUINHA = outFormig; MINA_PATIOC2 = outC2; MINA_BRITADOS = outBrit; MINA_RETOMADA = outRet; return; }
+        if (!ws) { MINA_ENTRADA = outPatio; MINA_FORMIGUINHA = outFormig; MINA_PATIOC2 = outC2; MINA_BRITADOS = outBrit; MINA_RETOMADA = outRet; MINA_VIAGENS_PATIOS = outViag; return; }
 
         const PATIO_ALIMENTACAO = '04 - ESTOQUE MINERIO - PATIO DE ALIMENTACAO';
         const PILHA_FORMIGUINHA = '04 - ESTOQUE MINERIO - PILHA FORMIGUINHA';
@@ -2546,6 +2530,24 @@ function handleFile(f, keepView) {
           // (produto "RETOMADA ..."); ela aparece só nos chips de material.
           // Material novo de outras origens (Barragem, Planta) entra no total.
           const ehRetomada = produto.toUpperCase().includes('RETOMADA');
+
+          // ── Viagens que tocam um dos 4 pátios, com horário (Balanço de Massa:
+          //    estoque = voo de drone + movimento DEPOIS do horário do voo) ──
+          const pilhaDe = s => s === PATIO_ALIMENTACAO ? 'patio' : s === PILHA_FORMIGUINHA ? 'formiguinha'
+                             : s === PATIO_C2 ? 'patioC2' : s === PATIO_BRITADOS ? 'britados' : null;
+          const pO = pilhaDe(localCarga), pD = pilhaDe(localDescarga);
+          if ((pO || pD) && pO !== pD) {
+            const v = typeof r[9] === 'string' && r[9].trim() ? r[9] : r[2];
+            let ts = null;
+            if (typeof v === 'string') {
+              const m = v.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})/);
+              if (m) ts = m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')+' '+m[4].padStart(2,'0')+':'+m[5];
+            } else if (typeof v === 'number' && v > 40000) {
+              const p = XLSX.SSF.parse_date_code(v);
+              ts = p.y+'-'+String(p.m).padStart(2,'0')+'-'+String(p.d).padStart(2,'0')+' '+String(p.H).padStart(2,'0')+':'+String(p.M).padStart(2,'0');
+            }
+            outViag.push({ ts: ts || (data + ' 23:59'), data, origem:pO, destino:pD, produto, ton });
+          }
 
           // ── Retomada entre pátios: toda viagem com produto "RETOMADA ..." ──
           if (ehRetomada) {
@@ -2614,6 +2616,7 @@ function handleFile(f, keepView) {
         MINA_PATIOC2     = outC2;
         MINA_BRITADOS    = outBrit;
         MINA_RETOMADA    = outRet;
+        MINA_VIAGENS_PATIOS = outViag;
       })();
 
       // Atualiza datas disponíveis no seletor do relatório
@@ -2857,28 +2860,33 @@ let MINA_PATIOC2 = {};
 let MINA_BRITADOS = {};
 // Viagens de retomada entre pátios (produto "RETOMADA ..."), uma por linha
 let MINA_RETOMADA = [];
+// Viagens que entram/saem dos 4 pátios, com horário (Balanço de Massa)
+let MINA_VIAGENS_PATIOS = [];
 
 // ══════════════════════════════════════════════════════════════
-// SALDO INICIAL — herdado de Agosto/2026
-// A partir de Set/2026 a planilha da planta só mantém o mês corrente
-// (Movimentação Mina, Britador, Linha 1/2/3, Britador Móvel). O estoque físico
-// que já existia fisicamente nas pilhas ao virar o mês não desaparece — por
-// isso fica congelado aqui como ponto de partida do Balanço de Massa,
-// calculado uma única vez a partir do histórico de Agosto:
-//   Pátio Alimentação: 110.110 t entraram da mina − 100.000 t consumidas
-//                       pelo Britador FIXO em agosto = 10.110 t de saldo
-//   Pilha Formiguinha:  14.240 t (só entrada, sem consumo rastreado)
-//   Pátio C2:            6.360 t (só entrada, sem consumo rastreado)
-//   Pátio Britados:      10.405 t entraram − 700 t saíram de caminhão
-//                       − 6.000 t consumidas pelo Britador MÓVEL em agosto
-//                       = 3.705 t de saldo
-// Se um dia precisar ajustar (ex: nova apuração de agosto), é só mudar os
-// números abaixo — não precisa mexer no resto da lógica do Balanço de Massa.
-const SALDO_INICIAL_AGOSTO = {
-  patio:       10110,
-  formiguinha: 14240,
-  patioC2:     6360,
-  britados:    3705,
+// ESTOQUE INICIAL — voo de drone (cubagem dos pátios)
+// Relatório "Relatorio_Cubagem_Patios_01-12-2026": voo 01/12/2026 08:05–08:14,
+// DJI Matrice 4E, base best fit, densidade 1,80 t/m³. O Balanço de Massa parte
+// daqui e soma o movimento depois do voo. Novo voo = trocar os números abaixo.
+const ESTOQUE_VOO = {
+  ts:     '2026-12-01 08:05',   // viagens com descarga depois disso entram na conta
+  dia:    '2026-12-01',         // britagem/moagem contam a partir deste dia operacional
+  rotulo: 'Voo 01/12 08:05',
+  // Minério bruto, por pilha e classe (t)
+  bruto: {
+    patio:       { G1: 469.8 },     // 1.1 Pátio de Alimentação
+    britados:    { G1: 497.7 },     // 1.2 Pátio Britado – minério bruto
+    patioC2:     { G2: 97643.7 },   // 1.3 Pátio C2
+    formiguinha: { G3: 38955.2 },   // 1.4 Pátio Formiguinha
+  },
+  // Material britado, por local e classe (t)
+  britado: {
+    britados:    { G1: 747.9,       // 2.2 Pátio Britado – Britador Fixo  } alimentam
+                   G2: 6296.6 },    // 2.4 Pátio Britado – STE            } a moagem
+    patio:       { G1: 529.1 },     // 2.1 Pátio de Alimentação (britado)
+    patioC2:     { G2: 26371.3 },   // 2.3 Pátio C2 (britado pelo Móvel, não remanejado)
+    formiguinha: {},
+  },
 };
 
 /* ══════════════════════════════════════════════════════════════
@@ -3244,20 +3252,166 @@ function renderOuro() {
 }
 
 // ══════════════════════════════════════════════════════════════
-// ABA BALANÇO DE MASSA — Mina → Pátio de Alimentação do Britador
+// ABA BALANÇO DE MASSA — estoque físico a partir do voo de drone
+// Estoque = cubagem do voo (ESTOQUE_VOO) + tudo o que aconteceu DEPOIS dele:
+//   Minério bruto (por pilha e classe):
+//     + viagens de caminhão que descarregam na pilha, − as que carregam nela
+//     − Britador Fixo (consome do Pátio de Alimentação)
+//     − Britador Móvel (consome da pilha da coluna "Localidade", na "Classe de material")
+//   Material britado (por local e classe):
+//     + Britador Fixo (britado vai para o Pátio Britado)
+//     + Britador Móvel (britado fica no próprio local onde britou)
+//     ± viagens de caminhão com produto "... BRITADO ..." (remanejamento)
+//     − Moagem L1+L2+L3 (consome o britado do Pátio Britado)
+// Viagens: só as com descarga depois do horário do voo. Britagem/moagem: por
+// dia operacional (07:00–07:00), a partir do dia do voo.
 // ══════════════════════════════════════════════════════════════
-function resetBalanco() {
-  // Usa a união das datas de mina (estoque) e produção (britado via produção)
-  const datas = [...new Set([
-    ...Object.keys(MINA_ENTRADA),
-    ...PROD_PLANTA.resumo.map(r=>r.data),
-  ])].sort();
-  const iniEl = document.getElementById('bmIni');
-  const fimEl = document.getElementById('bmFim');
-  if (datas.length) {
-    setDataInputSync(iniEl, datas[0]);
-    setDataInputSync(fimEl, datas[datas.length-1]);
+const BM_PILHAS = [
+  { key:'patio',       nome:'Pátio de Alimentação', cor:'#4caf50' },
+  { key:'formiguinha', nome:'Pilha Formiguinha',    cor:'#00bcd4' },
+  { key:'patioC2',     nome:'Pátio C2',             cor:'#9b59b6' },
+  { key:'britados',    nome:'Pátio Britado',        cor:'#ff7043' },
+];
+
+// "RETOMADA G1" → G1, "RETOMADA BRITADO G1" → G1, "RETOMADA ALTO TEOR" → ALTO TEOR
+function classeMaterial(produto) {
+  const s = String(produto || '').toUpperCase().trim();
+  const m = s.match(/\bG\s?(\d)\b/);
+  if (m) return 'G' + m[1];
+  return s.replace(/^RETOMADA\s+/, '').replace(/^BRITADO\s+/, '').trim() || 'N/D';
+}
+// Texto da "Localidade" do Britador Móvel → chave da pilha (null = fora dos pátios cubados)
+function pilhaDaLocalidade(txt) {
+  const s = String(txt || '').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
+  if (!s.trim()) return null;
+  if (s.includes('C2')) return 'patioC2';
+  if (s.includes('FORMIG')) return 'formiguinha';
+  if (s.includes('ALIMENTA')) return 'patio';
+  if (s.includes('BRITAD')) return 'britados';
+  return null;
+}
+
+// Calcula o estoque dia a dia, do dia do voo até `fim` (inclusive).
+function calcEstoqueVoo(fim) {
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const bruto = {}, brit = {};
+  const conta = { bruto:{}, brit:{} };
+  BM_PILHAS.forEach(p => {
+    bruto[p.key] = clone(ESTOQUE_VOO.bruto[p.key] || {});
+    brit[p.key]  = clone(ESTOQUE_VOO.britado[p.key] || {});
+    const tot = o => Object.values(o).reduce((a,b)=>a+b, 0);
+    conta.bruto[p.key] = { voo:tot(bruto[p.key]), entCam:0, saiCam:0, fixo:0, movel:0 };
+    conta.brit[p.key]  = { voo:tot(brit[p.key]),  entCam:0, saiCam:0, fixo:0, movel:0, moagem:0 };
+  });
+  const add = (obj, cls, t) => { obj[cls] = (obj[cls] || 0) + t; };
+  // tira `t` da pilha na proporção das classes que ela tem (Britador Móvel não informa a classe)
+  function tirarProporcional(obj, t, clsSeVazio) {
+    const pos = Object.entries(obj).filter(([,v]) => v > 0);
+    const soma = pos.reduce((a,[,v]) => a+v, 0);
+    const partes = {};
+    if (soma <= 0) partes[clsSeVazio || 'N/D'] = t;
+    else if (t <= soma) pos.forEach(([c,v]) => { partes[c] = t * v / soma; });
+    else { pos.forEach(([c,v]) => { partes[c] = v; }); partes[clsSeVazio || pos[0][0]] = (partes[clsSeVazio || pos[0][0]] || 0) + t - soma; }
+    Object.entries(partes).forEach(([c,v]) => add(obj, c, -v));
+    return partes;
   }
+  // Tira `t` da classe pedida; se essa classe não tem saldo suficiente na pilha
+  // (o apontamento diz G1, mas o voo só achou pouco G1 ali), o restante sai das
+  // outras classes da pilha — o total não muda e nenhuma classe fica negativa.
+  function tirarClasse(obj, cls, t) {
+    const daClasse = Math.min(t, Math.max(0, obj[cls] || 0));
+    const partes = {};
+    if (daClasse > 0) { add(obj, cls, -daClasse); partes[cls] = daClasse; }
+    if (t - daClasse > 1e-9) Object.entries(tirarProporcional(obj, t - daClasse, cls)).forEach(([c,v]) => add(partes, c, v));
+    return partes;
+  }
+
+  const viagensPorDia = {};
+  (MINA_VIAGENS_PATIOS || []).forEach(v => {
+    if (v.ts <= ESTOQUE_VOO.ts || v.data > fim) return;
+    (viagensPorDia[v.data] = viagensPorDia[v.data] || []).push(v);
+  });
+
+  let movelSemLocal = 0;
+  const extras = {}; // local fora dos pátios cubados -> {brit:{classe:t}, movel:t}
+  const serie = { dias:[], bruto:{}, brit:{} };
+  BM_PILHAS.forEach(p => { serie.bruto[p.key] = []; serie.brit[p.key] = []; });
+
+  for (let d = ESTOQUE_VOO.dia; d <= fim; ) {
+    // Caminhões
+    (viagensPorDia[d] || []).forEach(v => {
+      const cls = classeMaterial(v.produto);
+      const ehBrit = /BRITAD/i.test(v.produto);
+      const est = ehBrit ? brit : bruto, ct = ehBrit ? conta.brit : conta.bruto;
+      if (v.origem)  { tirarClasse(est[v.origem], cls, v.ton);  ct[v.origem].saiCam += v.ton; }
+      if (v.destino) { add(est[v.destino], cls, v.ton);  ct[v.destino].entCam += v.ton; }
+    });
+    // Britador Fixo: bruto do Pátio de Alimentação → britado no Pátio Britado
+    const fixoT = (prodEfetiva('brit', d).total || 0) / 1000;
+    if (fixoT > 0) {
+      let mix = matDiaEscalado('brit', d);
+      if (!Object.keys(mix).length) mix = { 'N/D': fixoT };
+      // o britado sai com a classe que de fato foi tirada da pilha bruta
+      Object.entries(mix).forEach(([m,t]) => {
+        Object.entries(tirarClasse(bruto.patio, classeMaterial(m), t)).forEach(([c,v]) => add(brit.britados, c, v));
+      });
+      conta.bruto.patio.fixo += fixoT; conta.brit.britados.fixo += fixoT;
+    }
+    // Britador Móvel: bruto e britado no mesmo local (colunas Localidade e Classe).
+    // Local fora dos 4 pátios cubados (ex. "Pátio D"): o britado fica num local
+    // extra; o bruto consumido lá não sai de nenhuma pilha (não foi cubado).
+    const bm = BRIT_MOVEL[d];
+    if (bm && bm.prod > 0) {
+      let alocado = 0;
+      (bm.turnos || []).forEach(tu => {
+        if (tu.t <= 0) return;
+        alocado += tu.t;
+        const k = pilhaDaLocalidade(tu.local);
+        const cls = tu.classe ? classeMaterial(tu.classe) : null;
+        if (k) {
+          const partes = cls ? tirarClasse(bruto[k], cls, tu.t) : tirarProporcional(bruto[k], tu.t);
+          Object.entries(partes).forEach(([c,v]) => add(brit[k], c, v));
+          conta.bruto[k].movel += tu.t; conta.brit[k].movel += tu.t;
+        } else if (tu.local) {
+          const ex = extras[tu.local] = extras[tu.local] || { brit:{}, movel:0 };
+          add(ex.brit, cls || 'N/D', tu.t); ex.movel += tu.t;
+        } else {
+          movelSemLocal += tu.t;
+        }
+      });
+      movelSemLocal += Math.max(0, bm.prod - alocado);
+    }
+    // Moagem: consome o britado do Pátio Britado
+    ['l1','l2','l3'].forEach(k => {
+      const totT = (prodEfetiva(k, d).total || 0) / 1000;
+      if (totT <= 0) return;
+      let mix = matDiaEscalado(k, d);
+      if (!Object.keys(mix).length) mix = { 'N/D': totT };
+      Object.entries(mix).forEach(([m,t]) => tirarClasse(brit.britados, classeMaterial(m), t));
+      conta.brit.britados.moagem += totT;
+    });
+
+    serie.dias.push(d);
+    BM_PILHAS.forEach(p => {
+      serie.bruto[p.key].push(+Object.values(bruto[p.key]).reduce((a,b)=>a+b,0).toFixed(1));
+      serie.brit[p.key].push(+Object.values(brit[p.key]).reduce((a,b)=>a+b,0).toFixed(1));
+    });
+    const dt = new Date(d + 'T12:00:00'); dt.setDate(dt.getDate() + 1);
+    d = dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+  }
+  return { bruto, brit, conta, serie, movelSemLocal, extras };
+}
+
+function resetBalanco() {
+  // Fim = último dia com algum lançamento (produção, Móvel ou viagem)
+  const datas = [
+    ...PROD_PLANTA.resumo.filter(r => r.total > 0 || r.brit > 0).map(r => r.data),
+    ...Object.keys(PROD_PLANTA.prod_linha.brit || {}).filter(d => (PROD_PLANTA.prod_linha.brit[d].conch||0) > 0),
+    ...Object.keys(BRIT_MOVEL),
+    ...(MINA_VIAGENS_PATIOS || []).map(v => v.data),
+  ].filter(d => d >= ESTOQUE_VOO.dia).sort();
+  setDataInputSync(document.getElementById('bmIni'), ESTOQUE_VOO.dia);
+  setDataInputSync(document.getElementById('bmFim'), datas.length ? datas[datas.length-1] : ESTOQUE_VOO.dia);
   renderBalanco();
 }
 
@@ -3265,193 +3419,113 @@ function renderBalanco() {
   if (!dadosCarregados()) return;
   const iniEl = document.getElementById('bmIni');
   const fimEl = document.getElementById('bmFim');
-  const periodoIni = iniEl ? iniEl.value : '';
-  const periodoFim = fimEl ? fimEl.value : '';
+  let fim = (fimEl && fimEl.value) || ESTOQUE_VOO.dia;
+  if (fim < ESTOQUE_VOO.dia) fim = ESTOQUE_VOO.dia;
+  const ini = (iniEl && iniEl.value && iniEl.value > ESTOQUE_VOO.dia) ? iniEl.value : ESTOQUE_VOO.dia;
 
-  const todasDatas = [...new Set([
-    ...Object.keys(MINA_ENTRADA),
-    ...PROD_PLANTA.resumo.map(r=>r.data),
-    ...Object.keys(PROD_PLANTA.prod_linha.brit||{}),
-  ])]
-    .filter(d => (!periodoIni || d>=periodoIni) && (!periodoFim || d<=periodoFim))
-    .sort();
+  const r = calcEstoqueVoo(fim);
+  const tot = o => Object.values(o || {}).reduce((a,b)=>a+b, 0);
+  const fmt1 = v => (Math.abs(v) < 0.05 ? 0 : v).toLocaleString('pt-BR', {minimumFractionDigits:1, maximumFractionDigits:1});
+  const dataBR = d => d.slice(8,10) + '/' + d.slice(5,7);
+  // chips de classe: mostra TODA classe com saldo (mesmo < 1%, ex. G1 pequeno no total)
+  const chips = o => {
+    const ent = Object.entries(o).filter(([,v]) => v > 0.05).sort((a,b) => b[1]-a[1]);
+    const soma = ent.reduce((a,[,v]) => a+v, 0);
+    if (!ent.length) return '<span style="color:#555;font-size:10px">vazio</span>';
+    return ent.map(([c,v]) => { const cor = corMaterial(c), pct = v/soma*100;
+      return `<span style="display:inline-flex;align-items:center;gap:4px;background:${cor}22;border:1px solid ${cor};color:${cor};font-size:10px;font-weight:700;padding:2px 7px;border-radius:12px;white-space:nowrap;margin:1px">${c} <span style="color:#f0f0f0;font-weight:600">${fmt1(v)}t (${pct < 1 ? '<1' : pct.toFixed(0)}%)</span></span>`;
+    }).join('');
+  };
 
-  // ── Estoque por pilha (Pátio Alimentação, Formiguinha, C2, Britados) ──
-  let estoqueAcumulado = SALDO_INICIAL_AGOSTO.patio;
-  const serieEstoque = [];
-  let totalEntrada = 0, totalConsumo = 0;
-  const matEntrada = {}, matFormig = {}, matC2 = {}, matBrit = {};
+  function card(nome, cor, valorT, linhas, chipsHTML, destaque) {
+    return `<div class="kpi-card" style="--cor:${cor}${destaque ? ';box-shadow:0 0 0 1px ' + cor : ''}">
+      <div class="kpi-label">${nome}</div>
+      <div class="kpi-value" style="color:${valorT < -0.05 ? '#f44336' : cor};font-size:20px">${valorT < -0.05 ? '−' : ''}${fmtT(Math.abs(valorT)*1000)}</div>
+      ${linhas.map(l => `<div class="kpi-sub" style="font-size:11px">${l}</div>`).join('')}
+      <div style="margin-top:6px">${chipsHTML}</div></div>`;
+  }
+  const delta = (atual, voo) => { const dv = atual - voo; return `Voo: ${fmtT(voo*1000)} &nbsp;|&nbsp; Desde o voo: ${dv < 0 ? '−' : '+'}${fmtT(Math.abs(dv)*1000)}`; };
 
-  // Estoque Britado via produção: Britagem (Fixa+Móvel) x Moagem (L1+L2+L3)
-  let estoqueBritAcum = 0;
-  const serieBritProd = [];
-  let totalBritadoProd = 0, totalMoagemCons = 0;
+  // ── Cards: minério bruto ──
+  const brutoGeral = {};
+  let htmlBruto = BM_PILHAS.map(p => {
+    Object.entries(r.bruto[p.key]).forEach(([c,v]) => { brutoGeral[c] = (brutoGeral[c]||0) + v; });
+    return card(p.nome, p.cor, tot(r.bruto[p.key]), [delta(tot(r.bruto[p.key]), r.conta.bruto[p.key].voo)], chips(r.bruto[p.key]));
+  }).join('');
+  // Locais fora do voo (ex. Pátio D, onde o Móvel britou): uma coluna a mais nas
+  // duas linhas, para o britado continuar alinhado com o seu bruto.
+  const extrasNomes = Object.keys(r.extras).sort();
+  const COR_EXTRA = '#8bc34a';
+  htmlBruto += extrasNomes.map(n => `<div class="kpi-card" style="--cor:${COR_EXTRA}">
+      <div class="kpi-label">${n}</div>
+      <div class="kpi-value" style="color:#888;font-size:16px">não cubado</div>
+      <div class="kpi-sub" style="font-size:11px">Móvel consumiu ${fmtT(r.extras[n].movel*1000)} (não descontado)</div></div>`).join('');
+  const nCols = BM_PILHAS.length + extrasNomes.length + 1;
+  ['bmBrutoCards','bmBritadoCards'].forEach(id => { document.getElementById(id).style.gridTemplateColumns = `repeat(${nCols},1fr)`; });
+  const vooBruto = BM_PILHAS.reduce((a,p) => a + r.conta.bruto[p.key].voo, 0);
+  htmlBruto += card('⛏️ Total minério bruto', '#e8b923', tot(brutoGeral), [delta(tot(brutoGeral), vooBruto)], chips(brutoGeral));
+  document.getElementById('bmBrutoCards').innerHTML = htmlBruto;
 
-  todasDatas.forEach(d => {
-    const mina = MINA_ENTRADA[d] || null;
-    const entradaDia = mina ? mina.ton : 0;
-    const consumoDiaKg = (typeof prodEfetiva === 'function') ? prodEfetiva('brit', d).total : 0;
-    const consumoDia = consumoDiaKg / 1000;
+  // ── Cards: material britado — mesma ordem/colunas do bruto (cada pilha fica
+  //    alinhada com o seu bruto); o Pátio Britado é destacado (alimenta a moagem) ──
+  const britGeral = {};
+  const ordemBrit = BM_PILHAS;
+  const htmlBrit = ordemBrit.map(p => {
+      Object.entries(r.brit[p.key]).forEach(([c,v]) => { britGeral[c] = (britGeral[c]||0) + v; });
+      return card(p.key === 'britados' ? 'Pátio Britado — Planta' : p.nome, p.cor, tot(r.brit[p.key]),
+                  [delta(tot(r.brit[p.key]), r.conta.brit[p.key].voo)], chips(r.brit[p.key]), p.key === 'britados');
+    }).join('');
+  const vooBrit = BM_PILHAS.reduce((a,p) => a + r.conta.brit[p.key].voo, 0);
+  // britado do Móvel em locais fora dos pátios cubados entra no total (e na tabela)
+  extrasNomes.forEach(n => Object.entries(r.extras[n].brit).forEach(([c,v]) => { britGeral[c] = (britGeral[c]||0) + v; }));
+  const movelExtras = extrasNomes.reduce((a,n) => a + r.extras[n].movel, 0);
+  const htmlExtras = extrasNomes.map(n => card(n, COR_EXTRA, tot(r.extras[n].brit),
+      [delta(tot(r.extras[n].brit), 0)], chips(r.extras[n].brit))).join('');
+  document.getElementById('bmBritadoCards').innerHTML = htmlBrit + htmlExtras +
+    card('🪨 Total material britado', '#e8b923', tot(britGeral), [delta(tot(britGeral), vooBrit)], chips(britGeral));
 
-    estoqueAcumulado += entradaDia - consumoDia;
-    serieEstoque.push(+estoqueAcumulado.toFixed(1));
-    totalEntrada += entradaDia;
-    totalConsumo += consumoDia;
-    if (mina) Object.entries(mina.material).forEach(([mat,v]) => { matEntrada[mat] = (matEntrada[mat]||0) + v; });
+  // ── Tabela da conta ──
+  const td = (v, neg) => `<td style="text-align:right">${Math.abs(v) < 0.05 ? '—' : (neg ? '−' : '') + fmt1(v)}</td>`;
+  const tdTot = v => `<td style="text-align:right;font-weight:700;color:${v < -0.05 ? '#f44336' : '#e8a020'}">${fmt1(v)}</td>`;
+  const somaCol = (grupo, campo) => BM_PILHAS.reduce((a,p) => a + r.conta[grupo][p.key][campo], 0);
+  document.getElementById('bmContaAte').textContent = `(voo ${ESTOQUE_VOO.rotulo.replace('Voo ','')} → fim de ${dataBR(fim)}, em t)`;
+  document.getElementById('bmContaBruto').innerHTML = BM_PILHAS.map(p => { const c = r.conta.bruto[p.key];
+      return `<tr><td>${p.nome}</td>${td(c.voo)}${td(c.entCam)}${td(c.saiCam,1)}${td(c.fixo,1)}${td(c.movel,1)}${tdTot(tot(r.bruto[p.key]))}</tr>`; }).join('') +
+    `<tr><td style="font-weight:700">Total</td>${td(somaCol('bruto','voo'))}${td(somaCol('bruto','entCam'))}${td(somaCol('bruto','saiCam'),1)}${td(somaCol('bruto','fixo'),1)}${td(somaCol('bruto','movel'),1)}${tdTot(tot(brutoGeral))}</tr>`;
+  document.getElementById('bmContaBritado').innerHTML = ordemBrit.map(p => { const c = r.conta.brit[p.key];
+      return `<tr><td>${p.key === 'britados' ? 'Pátio Britado (planta)' : p.nome}</td>${td(c.voo)}${td(c.entCam)}${td(c.saiCam,1)}${td(c.fixo)}${td(c.movel)}${td(c.moagem,1)}${tdTot(tot(r.brit[p.key]))}</tr>`; }).join('') +
+    extrasNomes.map(n => `<tr><td>${n} <span style="color:#888;font-size:10px">(não cubado)</span></td>${td(0)}${td(0)}${td(0)}${td(0)}${td(r.extras[n].movel)}${td(0)}${tdTot(tot(r.extras[n].brit))}</tr>`).join('') +
+    `<tr><td style="font-weight:700">Total</td>${td(somaCol('brit','voo'))}${td(somaCol('brit','entCam'))}${td(somaCol('brit','saiCam'),1)}${td(somaCol('brit','fixo'))}${td(somaCol('brit','movel') + movelExtras)}${td(somaCol('brit','moagem'),1)}${tdTot(tot(britGeral))}</tr>`;
+  const aviso = document.getElementById('bmContaAviso');
+  if (aviso) {
+    const msgs = [];
+    if (extrasNomes.length) msgs.push(`⚠ Britador Móvel em local não cubado pelo voo (${extrasNomes.join(', ')}): ${fmt1(movelExtras)} t de britado somadas nesse local; o minério bruto consumido lá não foi descontado de nenhuma pilha.`);
+    if (r.movelSemLocal > 0.05) msgs.push(`⚠ Britador Móvel sem "Localidade" na planilha: ${fmt1(r.movelSemLocal)} t não foram descontadas de nenhuma pilha nem somadas ao britado.`);
+    aviso.innerHTML = msgs.join('<br>');
+  }
 
-    const vf = MINA_FORMIGUINHA[d]; if (vf && vf.material) Object.entries(vf.material).forEach(([mat,v]) => { matFormig[mat] = (matFormig[mat]||0) + v; });
-    const vc = MINA_PATIOC2[d];     if (vc && vc.material) Object.entries(vc.material).forEach(([mat,v]) => { matC2[mat] = (matC2[mat]||0) + v; });
-    const vb = MINA_BRITADOS[d];    if (vb && vb.material) Object.entries(vb.material).forEach(([mat,v]) => { matBrit[mat] = (matBrit[mat]||0) + v; });
-
-    let britadoDia = consumoDia;
-    const bm = BRIT_MOVEL[d];
-    if (bm) britadoDia += (bm.prod || 0);
-    let moagemDia = 0;
-    ['l1','l2','l3'].forEach(k => {
-      const ef = (typeof prodEfetiva === 'function') ? prodEfetiva(k, d) : {total:0};
-      moagemDia += (ef.total || 0) / 1000;
-    });
-    estoqueBritAcum += britadoDia - moagemDia;
-    serieBritProd.push(+estoqueBritAcum.toFixed(1));
-    totalBritadoProd += britadoDia;
-    totalMoagemCons  += moagemDia;
+  // ── Gráficos (recortados pela Data Início) ──
+  const i0 = Math.max(0, r.serie.dias.indexOf(ini));
+  const labels = r.serie.dias.slice(i0).map(dataBR);
+  const opts = rot => ({
+    responsive:true, maintainAspectRatio:false,
+    plugins: { legend:{ display:true, position:'top', labels:{color:'#ccc',font:{size:10},boxWidth:12} },
+               tooltip:{ backgroundColor:'#131620', callbacks:{ label:c => `${c.dataset.label}: ${c.parsed.y.toLocaleString('pt-BR')} t` } } },
+    scales: { x:{ ticks:{color:'#ccc',font:{size:10}}, grid:{display:false} },
+              y:{ ticks:{color:'#ddd',font:{size:10}}, grid:{color:'rgba(255,255,255,0.06)'}, title:{display:true,text:rot,color:'#888',font:{size:10}} } }
   });
-
-  const saldoPeriodo = totalEntrada - totalConsumo;
-  const saldoBritProd = totalBritadoProd - totalMoagemCons;
-
-  function saldoPilha(fonte, consumoExtra) {
-    let saldo = 0;
-    todasDatas.forEach(d => {
-      const v = fonte[d];
-      if (v) saldo += (v.entrada||0) - (v.saida||0);
-      if (consumoExtra) saldo -= (consumoExtra(d) || 0);
-    });
-    return saldo;
-  }
-  const saldoFormig = saldoPilha(MINA_FORMIGUINHA);
-  const saldoC2     = saldoPilha(MINA_PATIOC2);
-  const saldoBrit   = saldoPilha(MINA_BRITADOS, d => BRIT_MOVEL[d] ? (BRIT_MOVEL[d].prod||0) : 0);
-
-  const estoqueAtualPatio  = SALDO_INICIAL_AGOSTO.patio       + saldoPeriodo;
-  const estoqueAtualFormig = SALDO_INICIAL_AGOSTO.formiguinha + saldoFormig;
-  const estoqueAtualC2     = SALDO_INICIAL_AGOSTO.patioC2     + saldoC2;
-  const estoqueAtualBrit   = SALDO_INICIAL_AGOSTO.britados    + saldoBrit;
-  const saldoGeral  = estoqueAtualPatio + estoqueAtualFormig + estoqueAtualC2 + estoqueAtualBrit;
-
-  function setEstoqueKPI(elId, subId, valorAbsoluto, delta, corPositiva) {
-    const el = document.getElementById(elId);
-    const sub = document.getElementById(subId);
-    if (el) {
-      el.textContent = fmtT(Math.abs(valorAbsoluto)*1000);
-      el.style.color = valorAbsoluto >= 0 ? corPositiva : '#f44336';
-    }
-    if (sub) sub.textContent = delta >= 0 ? 'aumentando' : 'diminuindo';
-  }
-  function setAgoSet(elId, agostoT, setembroT) {
-    const el = document.getElementById(elId);
-    if (!el) return;
-    const sinalSet = setembroT < 0 ? '-' : '';
-    // Rótulo do movimento = mês real do período selecionado (antes era "Set" fixo)
-    const MESES_ABREV = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
-    const refData = periodoFim || periodoIni || (todasDatas.length ? todasDatas[todasDatas.length-1] : '');
-    const mesMov = refData ? MESES_ABREV[parseInt(refData.slice(5,7),10)-1] : 'Mês';
-    el.textContent = `Saldo inicial: ${fmtT(agostoT*1000)}  |  ${mesMov}: ${sinalSet}${fmtT(Math.abs(setembroT)*1000)}`;
-  }
-  setEstoqueKPI('bmKpiEstPatio',  'bmKpiEstPatioSub',  estoqueAtualPatio,  saldoPeriodo, '#4caf50');
-  setEstoqueKPI('bmKpiEstFormig', 'bmKpiEstFormigSub', estoqueAtualFormig, saldoFormig,  '#00bcd4');
-  setEstoqueKPI('bmKpiEstC2',     'bmKpiEstC2Sub',     estoqueAtualC2,     saldoC2,      '#9b59b6');
-  setEstoqueKPI('bmKpiEstBrit',   'bmKpiEstBritSub',   estoqueAtualBrit,   saldoBrit,    '#ff7043');
-  setAgoSet('bmKpiEstPatioAgoSet',  SALDO_INICIAL_AGOSTO.patio,       saldoPeriodo);
-  setAgoSet('bmKpiEstFormigAgoSet', SALDO_INICIAL_AGOSTO.formiguinha, saldoFormig);
-  setAgoSet('bmKpiEstC2AgoSet',     SALDO_INICIAL_AGOSTO.patioC2,     saldoC2);
-  setAgoSet('bmKpiEstBritAgoSet',   SALDO_INICIAL_AGOSTO.britados,    saldoBrit);
-  const elGeral = document.getElementById('bmKpiEstGeral');
-  if (elGeral) {
-    elGeral.textContent = fmtT(Math.abs(saldoGeral)*1000);
-    elGeral.style.color = saldoGeral >= 0 ? '#e8b923' : '#f44336';
-  }
-  const agostoGeral = SALDO_INICIAL_AGOSTO.patio + SALDO_INICIAL_AGOSTO.formiguinha + SALDO_INICIAL_AGOSTO.patioC2 + SALDO_INICIAL_AGOSTO.britados;
-  const setembroGeral = saldoPeriodo + saldoFormig + saldoC2 + saldoBrit;
-  setAgoSet('bmKpiEstGeralAgoSet', agostoGeral, setembroGeral);
-
-  const elMatPatio  = document.getElementById('bmMatEstPatio');
-  const elMatFormig = document.getElementById('bmMatEstFormig');
-  const elMatC2     = document.getElementById('bmMatEstC2');
-  const elMatBrit   = document.getElementById('bmMatEstBrit');
-  const elMatGeral  = document.getElementById('bmMatEstGeral');
-  if (elMatPatio)  elMatPatio.innerHTML  = matChipsQtdHTML(matEntrada);
-  if (elMatFormig) elMatFormig.innerHTML = matChipsQtdHTML(matFormig);
-  if (elMatC2)     elMatC2.innerHTML     = matChipsQtdHTML(matC2);
-  if (elMatBrit)   elMatBrit.innerHTML   = matChipsQtdHTML(matBrit);
-  const matGeral = {};
-  [matEntrada, matFormig, matC2, matBrit].forEach(m => Object.entries(m).forEach(([mat,v]) => { matGeral[mat] = (matGeral[mat]||0) + v; }));
-  if (elMatGeral)  elMatGeral.innerHTML  = matChipsQtdHTML(matGeral);
-
   dc('bmEstoqueChart');
-  if (todasDatas.length) {
-    CI['bmEstoqueChart'] = new Chart(document.getElementById('bmEstoqueChart'), {
-      type: 'line',
-      data: {
-        labels: todasDatas.map(d=>d.slice(8,10)+'/'+d.slice(5,7)),
-        datasets: [{
-          label: 'Estoque acumulado (t)', data: serieEstoque,
-          borderColor: '#4a90d9', backgroundColor: 'rgba(74,144,217,0.12)', fill: true,
-          tension: 0.25, pointRadius: 2, borderWidth: 2
-        }]
-      },
-      options: {
-        responsive:true, maintainAspectRatio:false,
-        plugins: {
-          legend: { display:false },
-          tooltip: { backgroundColor:'#131620', callbacks:{ label:c=>`Estoque: ${c.parsed.y.toLocaleString('pt-BR')} t` } }
-        },
-        scales: {
-          x: { ticks:{color:'#ccc',font:{size:10}}, grid:{display:false} },
-          y: { ticks:{color:'#ddd',font:{size:10}}, grid:{color:'rgba(255,255,255,0.06)'}, title:{display:true,text:'toneladas',color:'#888',font:{size:10}} }
-        }
-      }
-    });
-  }
-
-  // ── Estoque Britado via Produção ──
-  const elBritProd     = document.getElementById('bmKpiBritProd');
-  const elBritCons     = document.getElementById('bmKpiBritCons');
-  const elBritSaldo    = document.getElementById('bmKpiBritSaldo');
-  const elBritSaldoSub = document.getElementById('bmKpiBritSaldoSub');
-  if (elBritProd) elBritProd.textContent = totalBritadoProd>0 ? fmtT(totalBritadoProd*1000) : '—';
-  if (elBritCons) elBritCons.textContent = totalMoagemCons>0  ? fmtT(totalMoagemCons*1000)  : '—';
-  if (elBritSaldo) {
-    elBritSaldo.textContent = fmtT(Math.abs(saldoBritProd)*1000);
-    elBritSaldo.style.color = saldoBritProd >= 0 ? '#26a69a' : '#f44336';
-  }
-  if (elBritSaldoSub) elBritSaldoSub.textContent = saldoBritProd >= 0 ? 'acumulando' : 'consumindo mais do que produz';
-
+  CI['bmEstoqueChart'] = new Chart(document.getElementById('bmEstoqueChart'), {
+    type:'line',
+    data:{ labels, datasets: BM_PILHAS.map(p => ({ label:p.nome, data:r.serie.bruto[p.key].slice(i0), borderColor:p.cor, backgroundColor:'transparent', tension:0.25, pointRadius:2, borderWidth:2 })) },
+    options: opts('t de minério bruto')
+  });
   dc('bmEstoqueBritChart');
-  if (todasDatas.length) {
-    CI['bmEstoqueBritChart'] = new Chart(document.getElementById('bmEstoqueBritChart'), {
-      type: 'line',
-      data: {
-        labels: todasDatas.map(d=>d.slice(8,10)+'/'+d.slice(5,7)),
-        datasets: [{
-          label: 'Estoque britado (t)', data: serieBritProd,
-          borderColor: '#ff9800', backgroundColor: 'rgba(255,152,0,0.12)', fill: true,
-          tension: 0.25, pointRadius: 2, borderWidth: 2
-        }]
-      },
-      options: {
-        responsive:true, maintainAspectRatio:false,
-        plugins: {
-          legend: { display:false },
-          tooltip: { backgroundColor:'#131620', callbacks:{ label:c=>`Estoque britado: ${c.parsed.y.toLocaleString('pt-BR')} t` } }
-        },
-        scales: {
-          x: { ticks:{color:'#ccc',font:{size:10}}, grid:{display:false} },
-          y: { ticks:{color:'#ddd',font:{size:10}}, grid:{color:'rgba(255,255,255,0.06)'}, title:{display:true,text:'toneladas',color:'#888',font:{size:10}} }
-        }
-      }
-    });
-  }
+  CI['bmEstoqueBritChart'] = new Chart(document.getElementById('bmEstoqueBritChart'), {
+    type:'line',
+    data:{ labels, datasets: ordemBrit.filter(p => r.serie.brit[p.key].some(v => Math.abs(v) > 0.05)).map(p => ({ label:p.key === 'britados' ? 'Pátio Britado (planta)' : p.nome, data:r.serie.brit[p.key].slice(i0), borderColor:p.cor, backgroundColor:'transparent', tension:0.25, pointRadius:2, borderWidth:2 })) },
+    options: opts('t de material britado')
+  });
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -3896,6 +3970,24 @@ function renderDashProd() {
     } else {
       if (elT) elT.textContent = '—';
       if (elDF) { elDF.textContent = '—'; elDF.style.color = '#888'; }
+    }
+    // Localidade de britagem: um chip por local + classe, com os turnos e a produção
+    const elLoc = document.getElementById('dpBritMovLocal');
+    if (elLoc) {
+      const grupos = {};
+      ((bm && bm.turnos) || []).forEach(tu => {
+        const k = (tu.local || 'Localidade não informada') + '|' + (tu.classe || '');
+        const g = grupos[k] = grupos[k] || { local: tu.local || 'Localidade não informada', classe: tu.classe, t: 0, turnos: [] };
+        g.t += tu.t; if (tu.turno) g.turnos.push(tu.turno);
+      });
+      const lista = Object.values(grupos);
+      elLoc.innerHTML = lista.length ? lista.map(g => {
+        const cor = g.classe ? corMaterial(classeMaterial(g.classe)) : '#888';
+        return `<span style="display:inline-flex;align-items:center;gap:6px;background:#ff704315;border:1px solid #ff7043;border-radius:14px;padding:3px 10px;color:#f0f0f0">
+          📍 <b style="color:#ff7043">${g.local}</b>
+          ${g.classe ? `<span style="color:${cor};font-weight:700">${g.classe}</span>` : ''}
+          <span style="color:#aaa">${fmtT(g.t*1000)}${g.turnos.length ? ' · ' + g.turnos.join(' + ') : ''}</span></span>`;
+      }).join('') : '';
     }
   })();
 
