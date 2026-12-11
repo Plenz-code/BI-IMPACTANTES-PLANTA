@@ -37,6 +37,9 @@ body { background: #0f1117; color: #f0f0f0; font-family: 'Segoe UI', Arial, sans
 .kpi-label { font-size: 12px; color: #e8e8e8; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; margin-bottom: 6px; width: 100%; text-align: center; display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap; }
 .kpi-value { font-size: 26px; font-weight: 700; text-align: center; }
 .kpi-sub { font-size: 12px; color: #cccccc; margin-top: 4px; text-align: center; font-weight: 500; }
+.dp-linha-card { justify-content: center; gap: 2px; }
+.dp-linha-ind { font-size: 13px; font-weight: 700; margin-top: 3px; }
+.dp-linha-h { font-size: 12px; margin-top: 2px; }
 .charts-grid-3 { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 10px; margin-bottom: 10px; }
 .charts-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
 .chart-card { background: #131620; border-radius: 6px; padding: 10px 12px; border: 1px solid #252838; }
@@ -244,6 +247,7 @@ body { background: #0f1117; color: #f0f0f0; font-family: 'Segoe UI', Arial, sans
   .dp-brit-inner { grid-template-columns: 1fr 1fr !important; }
   .dp-britmov-inner { grid-template-columns: 1fr 1fr !important; }
   .dp-moag-inner { grid-template-columns: 1fr 1fr !important; }
+  .dp-moag-pies  { grid-template-columns: 1fr !important; }
   .dp-mes-inner  { grid-template-columns: 1fr 1fr !important; }
 
   /* Relatório 6 cols → 2 cols */
@@ -579,7 +583,7 @@ body { -webkit-overflow-scrolling: touch; }
   </div>
 
   <!-- BLOCO DIÁRIO -->
-  <div style="display:grid;grid-template-columns:1fr 1fr 220px 220px;gap:10px;margin-bottom:10px" class="dp-dia-grid">
+  <div style="display:grid;grid-template-columns:1fr 1.15fr;gap:10px;margin-bottom:10px;align-items:stretch" class="dp-dia-grid">
 
     <!-- Britagem diário -->
     <div class="chart-card">
@@ -654,67 +658,65 @@ body { -webkit-overflow-scrolling: touch; }
       </div>
     </div>
 
-    <!-- Moagem diário -->
-    <div class="chart-card" style="display:flex;flex-direction:column;justify-content:center">
-      <div class="chart-title">⚙️ Moagem — Dia <span id="dpMoagAviso" style="font-size:10px;color:#ffc107"></span></div>
+    <!-- Moagem diário — ocupa a coluna inteira: balança + linhas + pizzas (mix e material) -->
+    <div class="chart-card dp-moag-card" style="display:flex;flex-direction:column;gap:10px">
+      <div class="chart-title" style="margin-bottom:0">⚙️ Moagem — Dia <span id="dpMoagAviso" style="font-size:10px;color:#ffc107"></span></div>
 
-      <!-- Balança total — destaque igual à britagem -->
-      <div style="display:grid;grid-template-columns:1fr;gap:8px;margin-top:6px;margin-bottom:8px">
-        <div class="kpi-card" style="--cor:#B09D7C">
-          <div class="kpi-label">Balança Moagem</div>
-          <div class="kpi-value" id="dpMoagTotal" style="color:#B09D7C">—</div>
-          <div class="kpi-sub">total L1 + L2 + L3</div>
-          <div id="dpMoagBalAviso"></div>
-        </div>
+      <!-- Balança total -->
+      <div class="kpi-card" style="--cor:#B09D7C;padding:14px 8px">
+        <div class="kpi-label">Balança Moagem</div>
+        <div class="kpi-value" id="dpMoagTotal" style="color:#B09D7C;font-size:32px">—</div>
+        <div class="kpi-sub">total L1 + L2 + L3</div>
+        <div id="dpMoagBalAviso"></div>
       </div>
 
       <!-- Linhas individuais -->
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px" class="dp-moag-inner">
-        <div class="kpi-card" style="--cor:#4a90d9">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;flex:1 1 auto" class="dp-moag-inner">
+        <div class="kpi-card dp-linha-card" style="--cor:#4a90d9">
           <div class="kpi-label" style="color:#4a90d9">Linha 1</div>
-          <div class="kpi-value" id="dpL1T" style="color:#4a90d9;font-size:17px">—</div>
-          <div style="font-size:11px;font-weight:700;margin-top:4px">DF <span id="dpDFL1">—</span></div>
-          <div style="font-size:11px;font-weight:700;margin-top:2px">UF <span id="dpUFL1" style="color:#00bcd4">—</span></div>
-          <div style="font-size:11px;color:#aaa" id="dpHPL1"></div>
-          <div style="font-size:11px;color:#f44336" id="dpHSL1"></div>
-          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px" id="dpL1Mat"></div>
+          <div class="kpi-value" id="dpL1T" style="color:#4a90d9;font-size:24px">—</div>
+          <div class="dp-linha-ind">DF <span id="dpDFL1">—</span></div>
+          <div class="dp-linha-ind">UF <span id="dpUFL1" style="color:#00bcd4">—</span></div>
+          <div class="dp-linha-h" style="color:#aaa" id="dpHPL1"></div>
+          <div class="dp-linha-h" style="color:#f44336" id="dpHSL1"></div>
+          <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:6px" id="dpL1Mat"></div>
           <div id="dpL1Aviso"></div>
         </div>
-        <div class="kpi-card" style="--cor:#9b59b6">
+        <div class="kpi-card dp-linha-card" style="--cor:#9b59b6">
           <div class="kpi-label" style="color:#9b59b6">Linha 2</div>
-          <div class="kpi-value" id="dpL2T" style="color:#9b59b6;font-size:17px">—</div>
-          <div style="font-size:11px;font-weight:700;margin-top:4px">DF <span id="dpDFL2">—</span></div>
-          <div style="font-size:11px;font-weight:700;margin-top:2px">UF <span id="dpUFL2" style="color:#00bcd4">—</span></div>
-          <div style="font-size:11px;color:#aaa" id="dpHPL2"></div>
-          <div style="font-size:11px;color:#f44336" id="dpHSL2"></div>
-          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px" id="dpL2Mat"></div>
+          <div class="kpi-value" id="dpL2T" style="color:#9b59b6;font-size:24px">—</div>
+          <div class="dp-linha-ind">DF <span id="dpDFL2">—</span></div>
+          <div class="dp-linha-ind">UF <span id="dpUFL2" style="color:#00bcd4">—</span></div>
+          <div class="dp-linha-h" style="color:#aaa" id="dpHPL2"></div>
+          <div class="dp-linha-h" style="color:#f44336" id="dpHSL2"></div>
+          <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:6px" id="dpL2Mat"></div>
           <div id="dpL2Aviso"></div>
         </div>
-        <div class="kpi-card" style="--cor:#4caf50">
+        <div class="kpi-card dp-linha-card" style="--cor:#4caf50">
           <div class="kpi-label" style="color:#4caf50">Linha 3</div>
-          <div class="kpi-value" id="dpL3T" style="color:#4caf50;font-size:17px">—</div>
-          <div style="font-size:11px;font-weight:700;margin-top:4px">DF <span id="dpDFL3">—</span></div>
-          <div style="font-size:11px;font-weight:700;margin-top:2px">UF <span id="dpUFL3" style="color:#00bcd4">—</span></div>
-          <div style="font-size:11px;color:#aaa" id="dpHPL3"></div>
-          <div style="font-size:11px;color:#f44336" id="dpHSL3"></div>
-          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px" id="dpL3Mat"></div>
+          <div class="kpi-value" id="dpL3T" style="color:#4caf50;font-size:24px">—</div>
+          <div class="dp-linha-ind">DF <span id="dpDFL3">—</span></div>
+          <div class="dp-linha-ind">UF <span id="dpUFL3" style="color:#00bcd4">—</span></div>
+          <div class="dp-linha-h" style="color:#aaa" id="dpHPL3"></div>
+          <div class="dp-linha-h" style="color:#f44336" id="dpHSL3"></div>
+          <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:6px" id="dpL3Mat"></div>
           <div id="dpL3Aviso"></div>
         </div>
       </div>
-    </div>
 
-    <!-- Pizza diária L1/L2/L3 -->
-    <div class="chart-card" style="display:flex;flex-direction:column;align-items:center;justify-content:center">
-      <div class="chart-title">Mix Moagem — Dia</div>
-      <div style="position:relative;width:clamp(110px,35vw,160px);height:clamp(110px,35vw,160px);margin:4px auto"><canvas id="dpPieDia"></canvas></div>
-      <div id="dpPieDiaLegend" style="font-size:11px;color:#e8e8e8;margin-top:6px;text-align:center;line-height:1.8;min-height:80px"></div>
-    </div>
-
-    <!-- Pizza diária de Material (G1/G2/G3/G4...) — mesmo padrão da aba Ouro Previsto -->
-    <div class="chart-card" style="display:flex;flex-direction:column;align-items:center;justify-content:center">
-      <div class="chart-title">Material — % do Dia</div>
-      <div style="position:relative;width:clamp(110px,35vw,160px);height:clamp(110px,35vw,160px);margin:4px auto"><canvas id="dpPieMaterial"></canvas></div>
-      <div id="dpPieMaterialLegend" style="font-size:11px;color:#e8e8e8;margin-top:6px;text-align:center;line-height:1.8;min-height:80px"></div>
+      <!-- Pizzas do dia: Mix por linha + Material -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" class="dp-moag-pies">
+        <div class="kpi-card" style="--cor:#B09D7C;justify-content:flex-start">
+          <div class="kpi-label">Mix Moagem — Dia</div>
+          <div style="position:relative;width:150px;height:150px;margin:4px auto"><canvas id="dpPieDia"></canvas></div>
+          <div id="dpPieDiaLegend" style="font-size:11px;color:#e8e8e8;margin-top:6px;text-align:center;line-height:1.8"></div>
+        </div>
+        <div class="kpi-card" style="--cor:#e8a020;justify-content:flex-start">
+          <div class="kpi-label">Material — % do Dia</div>
+          <div style="position:relative;width:150px;height:150px;margin:4px auto"><canvas id="dpPieMaterial"></canvas></div>
+          <div id="dpPieMaterialLegend" style="font-size:11px;color:#e8e8e8;margin-top:6px;text-align:center;line-height:1.8"></div>
+        </div>
+      </div>
     </div>
   </div>
 
