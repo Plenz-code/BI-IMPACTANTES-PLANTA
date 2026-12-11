@@ -385,7 +385,7 @@ body { -webkit-overflow-scrolling: touch; }
     <button class="tab-btn" id="btnBalanco" onclick="goTab('balanco',this)">⚖️ Balanço de Massa</button>
     <button class="tab-btn" id="btnMovMina" onclick="goTab('movmina',this)">🚚 Movimentação Mina</button>
     <button class="tab-btn" id="btnRetomada" onclick="goTab('retomada',this)">🔁 Retomada entre Pátios</button>
-    <button class="tab-btn" id="btnDash" onclick="goTab('dashboard',this)">📊 Overview DF</button>
+    <button class="tab-btn" id="btnDash" onclick="goTab('dashboard',this)">📊 Overview DF e UF</button>
     <button class="tab-btn" id="btnDiario" onclick="goTab('diario',this)">📅 Visualização Diária</button>
     <button class="tab-btn" id="btnRelat" onclick="goTab('relatorio',this)">📈 Relatório do Dia</button>
     <button class="tab-btn" id="btnFiltro" onclick="goTab('filtro',this)">🔍 Filtro de Impactantes</button>
@@ -418,8 +418,9 @@ body { -webkit-overflow-scrolling: touch; }
       <button class="secao-btn" onclick="selectSecao('geral',this)">📊 Visão Geral</button>
     </div>
 
-    <div class="kpi-row">
-      <div class="kpi-card" style="--cor:#e8a020"><div class="kpi-label">Disponibilidade Física <span class="help-btn" data-tip="df">?</span></div><div class="kpi-value" id="kpiDF">—</div><div class="kpi-sub">Meta: &gt; 85%</div></div>
+    <div class="kpi-row" style="grid-template-columns:repeat(7,1fr)">
+      <div class="kpi-card" style="--cor:#e8a020"><div class="kpi-label">Disponibilidade Física (DF) <span class="help-btn" data-tip="df">?</span></div><div class="kpi-value" id="kpiDF">—</div><div class="kpi-sub">Meta: &gt; 85%</div><div class="kpi-sub" id="kpiDFSub"></div></div>
+      <div class="kpi-card" style="--cor:#00bcd4"><div class="kpi-label">Utilização Física (UF) <span class="help-btn" data-tip="uf">?</span></div><div class="kpi-value" id="kpiUF" style="color:#00bcd4">—</div><div class="kpi-sub">do tempo disponível</div><div class="kpi-sub" id="kpiUFSub"></div></div>
       <div class="kpi-card" style="--cor:#4caf50"><div class="kpi-label">Horas Produzindo <span class="help-btn" data-tip="hp">?</span></div><div class="kpi-value" id="kpiHP" style="color:#4caf50">—</div><div class="kpi-sub" id="kpiHPSub"></div></div>
       <div class="kpi-card" style="--cor:#f44336"><div class="kpi-label">Horas Parada <span class="help-btn" data-tip="hs">?</span></div><div class="kpi-value" id="kpiHS" style="color:#f44336">—</div><div class="kpi-sub" id="kpiHSSub"></div></div>
       <div class="kpi-card" style="--cor:#ffc107"><div class="kpi-label">MTBF <span class="help-btn" data-tip="mtbf">?</span></div><div class="kpi-value" id="kpiMTBF" style="color:#ffc107">—</div><div class="kpi-sub">Tempo médio entre falhas</div></div>
@@ -585,16 +586,38 @@ body { -webkit-overflow-scrolling: touch; }
       <div class="chart-title">⚙️ Britagem — Dia</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px" class="dp-brit-inner">
         <div class="kpi-card" style="--cor:#e8a020">
-          <div class="kpi-label">Balança</div>
-          <div class="kpi-value" id="dpBritT" style="color:#e8a020">—</div>
-          <div class="kpi-sub">produção britagem</div>
-          <div id="dpBritAviso"></div>
+          <div class="kpi-label" style="color:#e8a020">Britador 01</div>
+          <div class="kpi-value" id="dpB1T" style="color:#e8a020;font-size:18px">—</div>
+          <div style="font-size:11px;font-weight:700;margin-top:4px">DF <span id="dpDFBrit">—</span></div>
+          <div style="font-size:11px;font-weight:700;margin-top:2px">UF <span id="dpUFBrit" style="color:#00bcd4">—</span></div>
+          <div style="font-size:11px;color:#aaa" id="dpHPBrit"></div>
+          <div style="font-size:11px;color:#f44336" id="dpHSBrit"></div>
+          <div id="dpB1Aviso"></div>
+        </div>
+        <div class="kpi-card" style="--cor:#ffb74d">
+          <div class="kpi-label" style="color:#ffb74d">Britador 02</div>
+          <div class="kpi-value" id="dpB2T" style="color:#ffb74d;font-size:18px">—</div>
+          <div style="font-size:11px;font-weight:700;margin-top:4px">DF <span id="dpDFBrit2">—</span></div>
+          <div style="font-size:11px;font-weight:700;margin-top:2px">UF <span id="dpUFBrit2" style="color:#00bcd4">—</span></div>
+          <div style="font-size:11px;color:#aaa" id="dpHPBrit2"></div>
+          <div style="font-size:11px;color:#f44336" id="dpHSBrit2"></div>
+          <div id="dpB2Aviso"></div>
         </div>
         <div class="kpi-card" style="--cor:#e8a020">
-          <div class="kpi-label">Disponibilidade Física</div>
-          <div class="kpi-value" id="dpDFBrit" style="font-size:20px">—</div>
-          <div class="kpi-sub" id="dpHPBrit"></div>
-          <div class="kpi-sub" id="dpHSBrit" style="color:#f44336"></div>
+          <div class="kpi-label">DF Média</div>
+          <div class="kpi-value" id="dpDFBritMed" style="font-size:20px">—</div>
+          <div class="kpi-sub" id="dpBritMedSub"></div>
+        </div>
+        <div class="kpi-card" style="--cor:#00bcd4">
+          <div class="kpi-label">UF Média</div>
+          <div class="kpi-value" id="dpUFBritMed" style="font-size:20px;color:#00bcd4">—</div>
+          <div class="kpi-sub" id="dpBritMedSub2"></div>
+        </div>
+        <div class="kpi-card" style="--cor:#e8a020;grid-column:1 / -1">
+          <div class="kpi-label">Produção Global — Britador 01 + 02</div>
+          <div class="kpi-value" id="dpBritT" style="color:#e8a020">—</div>
+          <div class="kpi-sub" id="dpBritSub">balança</div>
+          <div id="dpBritAviso"></div>
         </div>
       </div>
 
@@ -650,7 +673,8 @@ body { -webkit-overflow-scrolling: touch; }
         <div class="kpi-card" style="--cor:#4a90d9">
           <div class="kpi-label" style="color:#4a90d9">Linha 1</div>
           <div class="kpi-value" id="dpL1T" style="color:#4a90d9;font-size:17px">—</div>
-          <div style="font-size:11px;font-weight:700;margin-top:4px" id="dpDFL1">—</div>
+          <div style="font-size:11px;font-weight:700;margin-top:4px">DF <span id="dpDFL1">—</span></div>
+          <div style="font-size:11px;font-weight:700;margin-top:2px">UF <span id="dpUFL1" style="color:#00bcd4">—</span></div>
           <div style="font-size:11px;color:#aaa" id="dpHPL1"></div>
           <div style="font-size:11px;color:#f44336" id="dpHSL1"></div>
           <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px" id="dpL1Mat"></div>
@@ -659,7 +683,8 @@ body { -webkit-overflow-scrolling: touch; }
         <div class="kpi-card" style="--cor:#9b59b6">
           <div class="kpi-label" style="color:#9b59b6">Linha 2</div>
           <div class="kpi-value" id="dpL2T" style="color:#9b59b6;font-size:17px">—</div>
-          <div style="font-size:11px;font-weight:700;margin-top:4px" id="dpDFL2">—</div>
+          <div style="font-size:11px;font-weight:700;margin-top:4px">DF <span id="dpDFL2">—</span></div>
+          <div style="font-size:11px;font-weight:700;margin-top:2px">UF <span id="dpUFL2" style="color:#00bcd4">—</span></div>
           <div style="font-size:11px;color:#aaa" id="dpHPL2"></div>
           <div style="font-size:11px;color:#f44336" id="dpHSL2"></div>
           <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px" id="dpL2Mat"></div>
@@ -668,7 +693,8 @@ body { -webkit-overflow-scrolling: touch; }
         <div class="kpi-card" style="--cor:#4caf50">
           <div class="kpi-label" style="color:#4caf50">Linha 3</div>
           <div class="kpi-value" id="dpL3T" style="color:#4caf50;font-size:17px">—</div>
-          <div style="font-size:11px;font-weight:700;margin-top:4px" id="dpDFL3">—</div>
+          <div style="font-size:11px;font-weight:700;margin-top:4px">DF <span id="dpDFL3">—</span></div>
+          <div style="font-size:11px;font-weight:700;margin-top:2px">UF <span id="dpUFL3" style="color:#00bcd4">—</span></div>
           <div style="font-size:11px;color:#aaa" id="dpHPL3"></div>
           <div style="font-size:11px;color:#f44336" id="dpHSL3"></div>
           <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px" id="dpL3Mat"></div>
@@ -798,7 +824,8 @@ body { -webkit-overflow-scrolling: touch; }
         <label>Seção</label>
         <select id="dpImpSecao" onchange="renderDashProd()">
           <option value="todas">Todas</option>
-          <option value="brit">Britagem</option>
+          <option value="brit">Britador 01</option>
+          <option value="brit2">Britador 02</option>
           <option value="l1">Moagem L1</option>
           <option value="l2">Moagem L2</option>
           <option value="l3">Moagem L3</option>
@@ -1383,6 +1410,21 @@ function tipoMotivo(m) {
   return {tipo:'OUTROS',cor:'#888'};
 }
 
+/* ── DF x UF ──
+   Paradas por "Troca de componente de desgaste" e "Operacional" impactam a
+   UTILIZAÇÃO (UF); todas as demais (corretivas, preventiva etc.) impactam a DF.
+     DF = (horas totais − paradas DF) / horas totais
+     UF = horas produzindo / (horas totais − paradas DF)                        */
+function ehParadaUF(tipo) {
+  const u = String(tipo||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().trim();
+  return /^TROCA DE COMPONENTE/.test(u) || /^OPERACIONAL/.test(u);
+}
+// total = horas da base; hsDF = paradas que impactam a DF; hp = horas produzindo
+function calcDFUF(total, hsDF, hp) {
+  const disp = Math.max(0, total - hsDF);
+  return { disp, df: total>0 ? disp/total*100 : 0, uf: disp>0 ? Math.min(100, hp/disp*100) : 0 };
+}
+
 /* ── RENDER DASHBOARD ── */
 function renderDash() {
   const isGeral = secaoAtual === 'geral';
@@ -1401,13 +1443,17 @@ function renderDash() {
   function calcFromDaily(dailyKey) {
     const daily = DADOS[dailyKey];
     const secKey = dailyKey.replace('_daily','');  // brit/l1/l2/l3
-    let hp=0, hs=0;
+    let hp=0, hs=0, hsUF=0;
     Object.entries(daily).sort().forEach(([d,v]) => {
       const n = norm24(v);
       hp += n.prod;
       hs += n.parada;
+      // parte da parada do dia que impacta a UF (mesma normalização de 24h)
+      hsUF += v.parada > 0 ? (v.paradaUF||0) * n.parada / v.parada : 0;
     });
     const tb = hp + hs;
+    const hsDF = Math.max(0, hs - hsUF);
+    const ind  = calcDFUF(tb, hsDF, hp);
 
     // Conta ocorrências REAIS a partir de R_MOT (lista de eventos por dia)
     // R_MOT[sec][data] = [[motivo, minutos], ...] — cada item = 1 ocorrência
@@ -1417,14 +1463,15 @@ function renderDash() {
       if (Array.isArray(lista)) {
         lista.forEach(item => {
           // item = [motivo, horas]; conta se horas > 0
-          if (Array.isArray(item) && item.length >= 2 && item[1] > 0) nOcorr++;
+          if (Array.isArray(item) && item.length >= 2 && item[1] > 0 && item[2] !== false) nOcorr++;
         });
       }
     });
 
     return {
-      hp, hs, tb,
-      df:    tb>0 ? hp/tb*100 : 0,
+      hp, hs, tb, hsDF, hsUF,
+      df:    ind.df,
+      uf:    ind.uf,
       mtbf:  nOcorr>0 ? +(hp/nOcorr).toFixed(1) : +hp.toFixed(1),
       mttr:  nOcorr>0 ? +(hs/nOcorr).toFixed(1) : 0,
       nOcorr
@@ -1443,6 +1490,9 @@ function renderDash() {
     hs:   (brit.hs + l1.hs + l2.hs + l3.hs) / nSec,
     tb:   Math.round((brit.tb + l1.tb + l2.tb + l3.tb) / nSec),
     df:   (brit.df + l1.df + l2.df + l3.df) / nSec,
+    uf:   (brit.uf + l1.uf + l2.uf + l3.uf) / nSec,
+    hsDF: (brit.hsDF + l1.hsDF + l2.hsDF + l3.hsDF) / nSec,
+    hsUF: (brit.hsUF + l1.hsUF + l2.hsUF + l3.hsUF) / nSec,
     mtbf: [brit.mtbf,l1.mtbf,l2.mtbf,l3.mtbf].filter(v=>v>0).reduce((a,b)=>a+b,0) /
           ([brit.mtbf,l1.mtbf,l2.mtbf,l3.mtbf].filter(v=>v>0).length||1),
     mttr: [brit.mttr,l1.mttr,l2.mttr,l3.mttr].filter(v=>v>0).reduce((a,b)=>a+b,0) /
@@ -1457,6 +1507,9 @@ function renderDash() {
     hs:     {brit,l1,l2,l3}[secaoAtual].hs,
     tb:     {brit,l1,l2,l3}[secaoAtual].tb,
     df:     {brit,l1,l2,l3}[secaoAtual].df,
+    uf:     {brit,l1,l2,l3}[secaoAtual].uf,
+    hsDF:   {brit,l1,l2,l3}[secaoAtual].hsDF,
+    hsUF:   {brit,l1,l2,l3}[secaoAtual].hsUF,
     mtbf:   {brit,l1,l2,l3}[secaoAtual].mtbf,
     mttr:   {brit,l1,l2,l3}[secaoAtual].mttr,
     nOcorr: {brit,l1,l2,l3}[secaoAtual].nOcorr,
@@ -1468,6 +1521,9 @@ function renderDash() {
   const dfColor = kd.df>=85?'#4caf50':kd.df>=60?'#ffc107':'#f44336';
   const kdf = document.getElementById('kpiDF');
   kdf.textContent = kd.df.toFixed(1)+'%'; kdf.style.color = dfColor;
+  document.getElementById('kpiDFSub').textContent = fmtH(kd.hsDF)+' parada';
+  document.getElementById('kpiUF').textContent = kd.tb>0 ? kd.uf.toFixed(1)+'%' : '—';
+  document.getElementById('kpiUFSub').textContent = fmtH(kd.hsUF)+' parada';
   document.getElementById('kpiHP').textContent = fmtH(kd.hp);
   document.getElementById('kpiHPSub').textContent = `de ${+(kd.tb).toFixed(1)}h registradas`;
   document.getElementById('kpiHS').textContent = fmtH(kd.hs);
@@ -1649,7 +1705,7 @@ function renderDash() {
 
   /* ── DF comparativo ── */
   dc('dfCompChart');
-  const dfVals = [DADOS.brit.df, DADOS.l1.df, DADOS.l2.df, DADOS.l3.df];
+  const dfVals = [brit.df, l1.df, l2.df, l3.df];
   CI['dfCompChart'] = new Chart(document.getElementById('dfCompChart'),{
     type:'bar',
     data:{labels:['Britagem','Moagem L1','Moagem L2','Moagem L3'],
@@ -1753,7 +1809,7 @@ function renderDiario() {
       if (fim && d>fim) return;
       if (Array.isArray(lista)) {
         lista.forEach(item => {
-          if (Array.isArray(item) && item.length>=2 && item[1]>0) nParadas++;
+          if (Array.isArray(item) && item.length>=2 && item[1]>0 && item[2]!==false) nParadas++;
         });
       }
     });
@@ -1908,7 +1964,9 @@ function handleFile(f, keepView) {
 
       // Mapeia nome de aba para chave interna
       const ABA_MAP = {
-        'Britador':  'brit',
+        'Britador':    'brit',   // planilhas antigas (uma aba só)
+        'Britador 01': 'brit',
+        'Britador 02': 'brit2',
         'Linha 1':   'l1',
         'Linha 2':   'l2',
         'Linha 3':   'l3',
@@ -1927,7 +1985,32 @@ function handleFile(f, keepView) {
         tipo_parada:11, equip:12, desc:13, hi:14, hf:15, tparada:16, obs:17,
         bal:18, ouroTot:19
       };
-      const COLS = { brit: COLS_BRIT, l1: COLS_LINHA, l2: COLS_LINHA, l3: COLS_LINHA };
+      const COLS = { brit: COLS_BRIT, brit2: COLS_BRIT, l1: COLS_LINHA, l2: COLS_LINHA, l3: COLS_LINHA };
+
+      // Coluna "Paralisou 100% a linha?" (Dez/2026 rev 03, coluna M das Linhas): entrou
+      // logo após "Tipo de Parada" e empurrou as seguintes. É achada pelo cabeçalho,
+      // então planilhas com ou sem a coluna são lidas certo. col100 = null → não existe.
+      Object.entries(ABA_MAP).forEach(([aba, key]) => {
+        const ws = wb.Sheets[aba];
+        if (!ws) return;
+        const cab = (XLSX.utils.sheet_to_json(ws, {header:1, defval:null, raw:true, range:'A1:Z1'})[0] || [])
+          .map(h => String(h||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().trim());
+        const C = { ...COLS[key], col100: null };
+        const i100 = cab.findIndex(h => h.includes('100%'));
+        if (i100 >= 0) C.col100 = i100;
+        const iEquip = cab.indexOf('EQUIPAMENTO');
+        const desloc = iEquip >= 0 ? iEquip - C.equip : 0;
+        if (desloc) {
+          const base = C.equip;
+          Object.keys(COLS[key]).forEach(c => { if (C[c] != null && C[c] >= base) C[c] += desloc; });
+        }
+        COLS[key] = C;
+      });
+      // "Não" = a linha não parou 100% → o apontamento não conta como parada.
+      // "Sim" ou em branco → conta normalmente na DF/UF.
+      function naoParalisou(v) {
+        return /^N(AO)?$/.test(String(v==null?'':v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().trim());
+      }
 
       // Rastreia o último timestamp (col A=Data + col B=Hora) de qualquer aba
       let _ultimoTs = null; // { data: Date, label: string }
@@ -1936,12 +2019,15 @@ function handleFile(f, keepView) {
       // Inicializa estruturas
       const l1_parada={}, l2_parada={}, l3_parada={}, brit_parada={};
       const l1_mots={},   l2_mots={},   l3_mots={},   brit_mots={};
+      // minutos de parada que impactam a UTILIZAÇÃO (desgaste + operacional), por dia
+      const _paradaUF = {brit:{}, brit2:{}, l1:{}, l2:{}, l3:{}};
       const l1_hasdata={},l2_hasdata={},l3_hasdata={}, brit_hasdata={};
 
       // Referências por chave
       const _parada = {brit:brit_parada, l1:l1_parada, l2:l2_parada, l3:l3_parada};
       const _mots   = {brit:brit_mots,   l1:l1_mots,   l2:l2_mots,   l3:l3_mots};
       const _has    = {brit:brit_hasdata, l1:l1_hasdata,l2:l2_hasdata, l3:l3_hasdata};
+      _parada.brit2 = {}; _mots.brit2 = {}; _has.brit2 = {}; // Britador 02
 
       // Processa cada aba — cada linha de início = 1 ocorrência distinta
       Object.entries(ABA_MAP).forEach(([sheetName, key]) => {
@@ -2049,13 +2135,15 @@ function handleFile(f, keepView) {
             hasdata[chave] = true;
 
           if (!parada[chave]) parada[chave] = 0;
-          parada[chave] += t_parada_mins;
+          const contaParada = !(C.col100 != null && naoParalisou(r[C.col100]));
+          if (contaParada) parada[chave] += t_parada_mins;
+          if (contaParada && ehParadaUF(tipo_parada)) _paradaUF[key][chave] = (_paradaUF[key][chave]||0) + t_parada_mins;
 
           // Registra SOMENTE linhas de início (hi preenchido + tempo > 0)
           if (t_parada_mins > 0 && hi != null && (tipo_parada || equip || desc)) {
             const motivo = [tipo_parada||'', equip||'', desc||''].join(' ∥ ');
             if (!_mots[key][chave]) _mots[key][chave] = [];
-            _mots[key][chave].push([motivo, t_parada_mins]);
+            _mots[key][chave].push([motivo, t_parada_mins, contaParada]); // 3º = paralisou a linha
           }
         });
 
@@ -2065,9 +2153,9 @@ function handleFile(f, keepView) {
       // Exporta os eventos recém-parseados para o R_MOT global — usado por
       // MTBF/MTTR do Overview DF, Relatório do Dia e Filtro de Impactantes.
       // (brit_mots/l1_mots/l2_mots/l3_mots já foram preenchidos linha a linha acima)
-      R_MOT = { brit: brit_mots, l1: l1_mots, l2: l2_mots, l3: l3_mots };
+      R_MOT = { brit: brit_mots, brit2: _mots.brit2, l1: l1_mots, l2: l2_mots, l3: l3_mots };
 
-      function buildDaily(parada_map, has_data_map) {
+      function buildDaily(parada_map, has_data_map, uf_map) {
         const out = {};
         // Entre 00:00 e 06:59, o "dia ativo" é o anterior (turno noturno ainda em curso)
         const _agora = new Date();
@@ -2081,22 +2169,23 @@ function handleFile(f, keepView) {
         Object.entries(parada_map).sort().forEach(([d, pm]) => {
           if (!has_data_map[d]) return;
           const hs = +(pm/60).toFixed(4); // sem arredondar a 0,1h antes da DF
-          out[d] = { prod: +Math.max(0, 24-hs).toFixed(4), parada: hs };
+          out[d] = { prod: +Math.max(0, 24-hs).toFixed(4), parada: hs, paradaUF: +((uf_map[d]||0)/60).toFixed(4) };
         });
         return out;
       }
 
-      const l1_daily   = buildDaily(l1_parada,   l1_parada._hasdata   || {});
-      const l2_daily   = buildDaily(l2_parada,   l2_parada._hasdata   || {});
-      const l3_daily   = buildDaily(l3_parada,   l3_parada._hasdata   || {});
-      const brit_daily = buildDaily(brit_parada,  brit_parada._hasdata || {});
+      const l1_daily   = buildDaily(l1_parada,   l1_parada._hasdata || {}, _paradaUF.l1);
+      const l2_daily   = buildDaily(l2_parada,   l2_parada._hasdata || {}, _paradaUF.l2);
+      const l3_daily   = buildDaily(l3_parada,   l3_parada._hasdata || {}, _paradaUF.l3);
+      const brit_daily = buildDaily(brit_parada,  brit_parada._hasdata || {}, _paradaUF.brit);
+      const brit2_daily = buildDaily(_parada.brit2, _parada.brit2._hasdata || {}, _paradaUF.brit2);
 
       // buildMots: lista preserva ocorrências distintas
       function buildMots(mots_map) {
         const out = {};
         Object.entries(mots_map).forEach(([d, lista]) => {
           out[d] = lista
-            .map(([m,mins]) => [m, +(mins/60).toFixed(2)])
+            .map(([m,mins,par]) => [m, +(mins/60).toFixed(2), par])
             .filter(([,h]) => h > 0)
             .sort((a,b) => b[1]-a[1]);
         });
@@ -2113,7 +2202,7 @@ function handleFile(f, keepView) {
         Object.values(mots_map).forEach(lista => {
           if (Array.isArray(lista)) {
             lista.forEach(item => {
-              if (Array.isArray(item)) { const [m,mins]=item; acc[m]=(acc[m]||0)+mins; }
+              if (Array.isArray(item) && item[2] !== false) { const [m,mins]=item; acc[m]=(acc[m]||0)+mins; }
             });
           } else if (lista && typeof lista === 'object') {
             Object.entries(lista).forEach(([m,mins]) => { acc[m]=(acc[m]||0)+mins; });
@@ -2135,7 +2224,7 @@ function handleFile(f, keepView) {
           if (Array.isArray(lista)) {
             lista.forEach(item => {
               const h = Array.isArray(item) ? item[1] : (typeof item==='number'?item:0);
-              if (h > 0) nOcorr++;
+              if (h > 0 && item[2] !== false) nOcorr++;
             });
           } else if (lista && typeof lista === 'object') {
             // Fallback formato antigo {motivo:mins}
@@ -2168,6 +2257,7 @@ function handleFile(f, keepView) {
           out[d] = {
             hp: v.prod,
             hs: v.parada,
+            hsUF: v.paradaUF || 0,
             df: tb>0 ? +(v.prod/tb*100).toFixed(1) : 0
           };
         });
@@ -2180,6 +2270,7 @@ function handleFile(f, keepView) {
       DADOS.l2           = { nome:"Moagem L2", ...k2 };
       DADOS.l3           = { nome:"Moagem L3", ...k3 };
       DADOS.brit_daily   = brit_daily;
+      DADOS.brit2_daily  = brit2_daily;
       DADOS.l1_daily     = l1_daily;
       DADOS.l2_daily     = l2_daily;
       DADOS.l3_daily     = l3_daily;
@@ -2222,10 +2313,12 @@ function handleFile(f, keepView) {
 
       // Atualiza dados do Relatório do Dia
       R_MOT.brit = buildMots(brit_mots);
+      R_MOT.brit2 = buildMots(_mots.brit2);
       R_MOT.l1 = new_l1_mots;
       R_MOT.l2 = new_l2_mots;
       R_MOT.l3 = new_l3_mots;
       R_KPI.brit = buildRKPI(brit_daily);
+      R_KPI.brit2 = buildRKPI(brit2_daily);
       R_KPI.l1 = buildRKPI(l1_daily);
       R_KPI.l2 = buildRKPI(l2_daily);
       R_KPI.l3 = buildRKPI(l3_daily);
@@ -2236,22 +2329,22 @@ function handleFile(f, keepView) {
       // Fonte secundária: aba Resumo (se existir)
       // ═══════════════════════════════════════════════════════════
       (function rebuildProdPlanta() {
-        TOTAL_DIA_BRIT = {}; // reseta a cada novo carregamento (evita acumular entre refreshes)
-        const SEC = {Britador:'brit','Linha 1':'l1','Linha 2':'l2','Linha 3':'l3'};
+        TOTAL_DIA_BRIT = {}; TOTAL_DIA_BRIT_K = {brit:TOTAL_DIA_BRIT, brit2:{}}; // reseta a cada novo carregamento (evita acumular entre refreshes)
+        const SEC = {Britador:'brit','Britador 01':'brit','Britador 02':'brit2','Linha 1':'l1','Linha 2':'l2','Linha 3':'l3'};
         // balanca[key][data] = {d,n,dClosed,nClosed} — balança POR TURNO
-        const balanca   = {brit:{}, l1:{}, l2:{}, l3:{}};
+        const balanca   = {brit:{}, brit2:{}, l1:{}, l2:{}, l3:{}};
         // prodLinha[key][data] = {conch,prod,cd,cn,pd,pn,og,on,teorSoma,recupSoma} — por turno
-        const prodLinha = {brit:{}, l1:{}, l2:{}, l3:{}};
-        const matTot    = {brit:{}, l1:{}, l2:{}, l3:{}};
+        const prodLinha = {brit:{}, brit2:{}, l1:{}, l2:{}, l3:{}};
+        const matTot    = {brit:{}, brit2:{}, l1:{}, l2:{}, l3:{}};
         // matDia[key][data][mat] = conchadas daquele material naquele dia (p/ pizza diária/mensal)
-        const matDia    = {brit:{}, l1:{}, l2:{}, l3:{}};
+        const matDia    = {brit:{}, brit2:{}, l1:{}, l2:{}, l3:{}};
         // matDiaTon[key][data][mat] = toneladas daquele material naquele dia (mesma base, em t)
-        const matDiaTon = {brit:{}, l1:{}, l2:{}, l3:{}};
+        const matDiaTon = {brit:{}, brit2:{}, l1:{}, l2:{}, l3:{}};
         // ouro[key][data] = {d,n,dClosed,nClosed} — Ouro previsto (col T) POR TURNO, espelha balanca
-        const ouro      = {brit:{}, l1:{}, l2:{}, l3:{}};
+        const ouro      = {brit:{}, brit2:{}, l1:{}, l2:{}, l3:{}};
 
         // ouroHora[key][data] = [{h, mat, ouro}] — granularidade hora-a-hora p/ gráfico
-        const ouroHora  = {brit:{}, l1:{}, l2:{}, l3:{}};
+        const ouroHora  = {brit:{}, brit2:{}, l1:{}, l2:{}, l3:{}};
 
         // ouroResumo[data] = {previsto, realizado} — planta inteira, colunas H/I da aba Resumo
         // (Ouro Realizado só existe aqui: é medido/lançado manualmente, não estimado por conchada)
@@ -2354,10 +2447,10 @@ function handleFile(f, keepView) {
                 // (O28 = O14+O27-P28) — captura esse valor direto, sem tentar
                 // recalcular/re-derivar nada por conta própria. Puxa exatamente
                 // o que está na planilha.
-                if (key === 'brit' && ultimaData) {
+                if ((key === 'brit' || key === 'brit2') && ultimaData) {
                   const totalDiaRaw = r[C.bal];
                   if (typeof totalDiaRaw === 'number' && totalDiaRaw > 0) {
-                    TOTAL_DIA_BRIT[ultimaData] = totalDiaRaw;
+                    TOTAL_DIA_BRIT_K[key][ultimaData] = totalDiaRaw;
                   }
                 }
                 turno = 'd'; // próximo dia recomeça no diurno
@@ -2370,20 +2463,33 @@ function handleFile(f, keepView) {
         const wsR = wb.Sheets['Resumo'];
         if (wsR) {
           const rrows = XLSX.utils.sheet_to_json(wsR, {header:1, defval:null, raw:true});
+          // Colunas do Resumo achadas pelo cabeçalho (Dez/2026 ganhou Britador 01/02 e
+          // Total britado, que deslocaram o resto). Sem cabeçalho → layout antigo.
+          const RI = {brit:2, brit2:-1, l1:3, l2:4, l3:5, prev:7, real:8, limp:10};
+          const cabR = rrows.find(r => (r||[]).some(v => /LINHA\s*1\b/i.test(String(v||''))));
+          if (cabR) {
+            const n = cabR.map(v => String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase());
+            const f = re => n.findIndex(h => re.test(h));
+            const b1 = f(/BRITADOR\s*0?1\b/);
+            RI.brit  = b1 >= 0 ? b1 : f(/^\W*BRITADOR\s*$/);
+            RI.brit2 = f(/BRITADOR\s*0?2\b/);
+            RI.l1 = f(/LINHA\s*1\b/); RI.l2 = f(/LINHA\s*2\b/); RI.l3 = f(/LINHA\s*3\b/);
+            RI.prev = f(/OURO PREVISTO/); RI.real = f(/REALIZADO MINA/); RI.limp = f(/LIMPEZA/);
+          }
           rrows.forEach(r => {
             const data = fmtDate(r[1]);
             if (!data) return;
             // Resumo: balança — unidade depende da planilha (verificar com dados reais)
-            const vals = {brit:r[2], l1:r[3], l2:r[4], l3:r[5]};
+            const vals = {brit:r[RI.brit], brit2:RI.brit2>=0?r[RI.brit2]:null, l1:r[RI.l1], l2:r[RI.l2], l3:r[RI.l3]};
             Object.entries(vals).forEach(([key,v]) => {
               const num = typeof v==='number' ? v : 0;
               if (num>0 && !balanca[key][data]) balanca[key][data] = {d:num, n:0, dClosed:true, nClosed:true};
             });
             // Ouro Previsto (col H, idx7), Ouro Realizado Mina (col I, idx8),
             // Ouro Realizado da Limpeza (col K, idx10) — plantwide, lançamento manual
-            const ouroPrevisto  = typeof r[7]==='number'  ? r[7]  : 0;
-            const ouroRealizado = typeof r[8]==='number'  ? r[8]  : 0;
-            const ouroLimpeza   = typeof r[10]==='number' ? r[10] : 0;
+            const ouroPrevisto  = typeof r[RI.prev]==='number' ? r[RI.prev] : 0;
+            const ouroRealizado = typeof r[RI.real]==='number' ? r[RI.real] : 0;
+            const ouroLimpeza   = typeof r[RI.limp]==='number' ? r[RI.limp] : 0;
             if (ouroPrevisto > 0 || ouroRealizado > 0 || ouroLimpeza > 0) {
               ouroResumo[data] = { previsto: ouroPrevisto, realizado: ouroRealizado, limpeza: ouroLimpeza };
             }
@@ -2399,7 +2505,7 @@ function handleFile(f, keepView) {
 
         // Monta o resumo consolidado: total moagem = L1+L2+L3
         const todasDatas = [...new Set([
-          ...Object.keys(balanca.brit), ...Object.keys(balanca.l1),
+          ...Object.keys(balanca.brit), ...Object.keys(balanca.brit2), ...Object.keys(balanca.l1),
           ...Object.keys(balanca.l2),   ...Object.keys(balanca.l3),
           ...Object.keys(prodLinha.l1)
         ])].sort();
@@ -2409,7 +2515,7 @@ function handleFile(f, keepView) {
           const v2 = diaBal('l2',data);
           const v3 = diaBal('l3',data);
           return { data, dia: parseInt(data.slice(8,10)),
-                   brit:b, l1:v1, l2:v2, l3:v3, total: v1+v2+v3 };
+                   brit:b, brit2:diaBal('brit2',data), l1:v1, l2:v2, l3:v3, total: v1+v2+v3 };
         });
 
         PROD_PLANTA = { resumo, prod_linha: prodLinha, material_tot: matTot, material_dia: matDia, material_dia_ton: matDiaTon, balanca, ouro, ouro_hora: ouroHora, ouro_resumo: ouroResumo };
@@ -2807,7 +2913,8 @@ window.irParaDashboard = function() {
 
 /* ══ TOOLTIPS ══ */
 const TIPS = {
-  df:{title:'📊 Disponibilidade Física (DF)',body:`Percentual do tempo total em que o equipamento esteve disponível para produção.\n<div class="ht-formula">DF (%) = Horas Produzindo / Horas Totais × 100</div>Meta: ≥ 85%. Abaixo de 60% indica problemas críticos.`},
+  df:{title:'📊 Disponibilidade Física (DF)',body:`Percentual do tempo total em que o equipamento esteve disponível para produção.\n<div class="ht-formula">DF (%) = (Horas Totais − Paradas DF) / Horas Totais × 100</div>Paradas DF: todos os apontamentos, exceto Operacional e Troca de componente de desgaste. Meta: ≥ 85%. Abaixo de 60% indica problemas críticos.`},
+  uf:{title:'⚙️ Utilização Física (UF)',body:`Percentual do tempo disponível em que o equipamento de fato produziu.\n<div class="ht-formula">UF (%) = Horas Produzindo / (Horas Totais − Paradas DF) × 100</div>É reduzida pelos apontamentos Operacional e Troca de componente de desgaste.`},
   hp:{title:'✅ Horas Produzindo',body:`Total de horas com produção registrada (t > 0) no período.\n<div class="ht-formula">Horas Prod. = Σ horas com prod > 0</div>`},
   hs:{title:'🔴 Horas Parada',body:`Total de horas com produção zero registrada.\n<div class="ht-formula">Horas Parada = Σ horas com prod = 0</div>`},
   mtbf:{title:'⏱ MTBF',body:`Mean Time Between Failures — tempo médio entre falhas consecutivas. Quanto maior, mais confiável.\n<div class="ht-formula">MTBF = Horas Produzindo / Nº de interrupções</div>`},
@@ -2853,6 +2960,7 @@ let BRIT_MOVEL = {};
 // (coluna Totalizador da Balança, já pronta na planilha — já vem líquida de
 // qualquer desconto que a própria planilha aplique).
 let TOTAL_DIA_BRIT = {};
+let TOTAL_DIA_BRIT_K = {brit:TOTAL_DIA_BRIT, brit2:{}}; // por britador (01 / 02)
 let MINA_ENTRADA = {};
 // Pilha Formiguinha e Pátio Britados — entrada/saída de caminhões, por dia
 let MINA_FORMIGUINHA = {};
@@ -3347,9 +3455,10 @@ function calcEstoqueVoo(fim) {
       if (v.destino) { add(est[v.destino], cls, v.ton);  ct[v.destino].entCam += v.ton; }
     });
     // Britador Fixo: bruto do Pátio de Alimentação → britado no Pátio Britado
-    const fixoT = (prodEfetiva('brit', d).total || 0) / 1000;
+    ['brit','brit2'].forEach(kb => {   // Britador 01 e 02
+    const fixoT = (prodEfetiva(kb, d).total || 0) / 1000;
     if (fixoT > 0) {
-      let mix = matDiaEscalado('brit', d);
+      let mix = matDiaEscalado(kb, d);
       if (!Object.keys(mix).length) mix = { 'N/D': fixoT };
       // o britado sai com a classe que de fato foi tirada da pilha bruta
       Object.entries(mix).forEach(([m,t]) => {
@@ -3357,6 +3466,7 @@ function calcEstoqueVoo(fim) {
       });
       conta.bruto.patio.fixo += fixoT; conta.brit.britados.fixo += fixoT;
     }
+    });
     // Britador Móvel: bruto e britado no mesmo local (colunas Localidade e Classe).
     // Local fora dos 4 pátios cubados (ex. "Pátio D"): o britado fica num local
     // extra; o bruto consumido lá não sai de nenhuma pilha (não foi cubado).
@@ -3575,7 +3685,7 @@ function renderMovMina() {
   todasDatas.forEach(d => {
     const mina = MINA_ENTRADA[d] || null;
     const entradaDia = mina ? mina.ton : 0;
-    const consumoDiaKg = (typeof prodEfetiva === 'function') ? prodEfetiva('brit', d).total : 0;
+    const consumoDiaKg = (typeof prodEfetiva === 'function') ? (prodEfetiva('brit', d).total + prodEfetiva('brit2', d).total) : 0;
     const consumoDia = consumoDiaKg / 1000;
 
     serieEntrada.push(+entradaDia.toFixed(1));
@@ -3798,12 +3908,13 @@ function resetDashProd() {
   const datasBalanca = PROD_PLANTA.resumo.filter(r=>r.total>0||r.brit>0).map(r=>r.data);
   const datasConch   = [...new Set([
     ...Object.keys(PROD_PLANTA.prod_linha.brit||{}).filter(d=>(PROD_PLANTA.prod_linha.brit[d].conch||0)>0),
+    ...Object.keys(PROD_PLANTA.prod_linha.brit2||{}).filter(d=>(PROD_PLANTA.prod_linha.brit2[d].conch||0)>0),
     ...Object.keys(PROD_PLANTA.prod_linha.l1||{}).filter(d=>(PROD_PLANTA.prod_linha.l1[d].conch||0)>0),
     ...Object.keys(PROD_PLANTA.prod_linha.l2||{}).filter(d=>(PROD_PLANTA.prod_linha.l2[d].conch||0)>0),
     ...Object.keys(PROD_PLANTA.prod_linha.l3||{}).filter(d=>(PROD_PLANTA.prod_linha.l3[d].conch||0)>0),
   ])];
   const datasImp = [...new Set([
-    ...Object.keys(R_MOT.brit||{}), ...Object.keys(R_MOT.l1||{}),
+    ...Object.keys(R_MOT.brit||{}), ...Object.keys(R_MOT.brit2||{}), ...Object.keys(R_MOT.l1||{}),
     ...Object.keys(R_MOT.l2||{}),  ...Object.keys(R_MOT.l3||{})
   ])];
   // Turno que acabou de começar e só tem parada lançada (sem conchada nem
@@ -3858,8 +3969,9 @@ function prodEfetiva(key, d) {
   // Com o noturno ainda aberto, esse total contém só o diurno — então soma a
   // estimativa hora a hora do(s) turno(s) ainda sem balança. Sem isso, o
   // noturno só aparecia no BI depois de lançar a balança.
-  if (key === 'brit' && TOTAL_DIA_BRIT[d] != null) {
-    total = TOTAL_DIA_BRIT[d] + (dClosed ? 0 : pD) + (nClosed ? 0 : pN);
+  const _tdb = (TOTAL_DIA_BRIT_K[key] || {})[d];
+  if (_tdb != null) {
+    total = _tdb + (dClosed ? 0 : pD) + (nClosed ? 0 : pN);
   }
   const estimando = (!dClosed && cd > 0) || (!nClosed && cn > 0);
   return { total, pD, pN, dClosed, nClosed, estimando, conch: cd + cn };
@@ -3937,9 +4049,9 @@ function renderDashProd() {
   // Cada turno: balança se fechou, senão usa a Produção já calculada pela planilha.
   // Total do dia = diurno + noturno, sempre somados.
 
-  const britR = prodEfetiva('brit',data), l1R = prodEfetiva('l1',data), l2R = prodEfetiva('l2',data), l3R = prodEfetiva('l3',data);
-  const britC = britR.conch, l1C = l1R.conch, l2C = l2R.conch, l3C = l3R.conch;
-  const britT = britR.total, l1T = l1R.total, l2T = l2R.total, l3T = l3R.total;
+  const britR = prodEfetiva('brit',data), brit2R = prodEfetiva('brit2',data), l1R = prodEfetiva('l1',data), l2R = prodEfetiva('l2',data), l3R = prodEfetiva('l3',data);
+  const britC = britR.conch + brit2R.conch, l1C = l1R.conch, l2C = l2R.conch, l3C = l3R.conch;
+  const britT = britR.total + brit2R.total, l1T = l1R.total, l2T = l2R.total, l3T = l3R.total;
   const moagT = l1T + l2T + l3T;
 
   // Aviso: aparece enquanto algum turno ainda está em estimativa
@@ -3951,7 +4063,14 @@ function renderDashProd() {
   // Atualiza Britagem diário
   document.getElementById('dpBritT').textContent = britT>0 ? fmtT(britT) : '—';
   const bAv = document.getElementById('dpBritAviso');
-  if (bAv) bAv.innerHTML = avisoEst(britR.estimando, britC);
+  if (bAv) bAv.innerHTML = avisoEst(britR.estimando || brit2R.estimando, britC);
+  const bSub = document.getElementById('dpBritSub');
+  if (bSub) bSub.textContent = britT>0 ? '01 ' + (britR.total>0 ? fmtT(britR.total) : '—') + '  +  02 ' + (brit2R.total>0 ? fmtT(brit2R.total) : '—') : 'balança';
+  [['dpB1', britR], ['dpB2', brit2R]].forEach(([id, r]) => {
+    document.getElementById(id+'T').textContent = r.total>0 ? fmtT(r.total) + (r.estimando?' ~':'') : '—';
+    const av = document.getElementById(id+'Aviso');
+    if (av) av.innerHTML = r.estimando ? '<span class="aviso-est">⚠️ Sem balança</span>' : '';
+  });
 
   // Atualiza Britagem Móvel diário — sem balança, produção sempre calculada por fórmula
   (function() {
@@ -4069,6 +4188,7 @@ function renderDashProd() {
       const d = mesAtual + '-' + String(dia).padStart(2,'0');
       const brEf = (typeof prodEfetiva === 'function') ? prodEfetiva('brit', d) : {total:0};
       totalBritado += (brEf.total || 0) / 1000; // kg -> t
+      totalBritado += (prodEfetiva('brit2', d).total || 0) / 1000; // Britador 02
       const bm = BRIT_MOVEL[d];
       if (bm) totalBritado += (bm.prod || 0);
       ['l1','l2','l3'].forEach(k => {
@@ -4107,27 +4227,53 @@ function renderDashProd() {
   const setDF = (pre, key) => {
     let kpi = (R_KPI[key]||{})[data];
     // Fallback: dia atual sem paradas — cria entrada com base no tempo decorrido
-    if (!kpi && data === _hojeDPStr) {
+    // (Britador 02 sem apontamento nenhum no dia = não operou: fica "—", sem 100%)
+    if (!kpi && data === _hojeDPStr && key !== 'brit2') {
       kpi = { hp: _baseHDP, hs: 0, df: 100 };
     }
     const dfEl = document.getElementById(pre+'DF'+key.charAt(0).toUpperCase()+key.slice(1));
+    const sfx  = key.charAt(0).toUpperCase()+key.slice(1);
+    const ufEl  = document.getElementById(pre+'UF'+sfx);
+    const dfhEl = document.getElementById(pre+'DFH'+sfx); // horas paradas DF (só britagem)
+    const ufhEl = document.getElementById(pre+'UFH'+sfx); // horas paradas UF (só britagem)
     const hpEl = document.getElementById(pre+'HP'+key.charAt(0).toUpperCase()+key.slice(1));
     const hsEl = document.getElementById(pre+'HS'+key.charAt(0).toUpperCase()+key.slice(1));
     if (!kpi) {
       if(dfEl) dfEl.textContent='—'; if(hpEl) hpEl.textContent=''; if(hsEl) hsEl.textContent='';
-      return;
+      if(ufEl) ufEl.textContent='—'; if(dfhEl) dfhEl.textContent=''; if(ufhEl) ufhEl.textContent='';
+      return null;
     }
     // Recalcula DF com base real do turno (aplica para qualquer dia com turno em andamento)
     const hsReal  = kpi.hs;
     const base    = _calcBase(data);
     const hpReal  = Math.max(0, base - hsReal); // sem arredondar antes de calcular a DF
-    const dfReal  = base > 0 ? +(hpReal / base * 100).toFixed(1) : kpi.df;
+    // DF x UF: desgaste + operacional impactam a UF; o resto impacta a DF
+    const hsUF    = kpi.hsUF || 0;
+    const hsDF    = Math.max(0, hsReal - hsUF);
+    const ind     = calcDFUF(base, hsDF, hpReal);
+    const dfReal  = +ind.df.toFixed(1);
     const cor = dfReal>=85?'#4caf50':dfReal>=60?'#ffc107':'#f44336';
     if(dfEl){ dfEl.textContent=dfReal.toFixed(1)+'%'; dfEl.style.color=cor; }
+    if(ufEl)  ufEl.textContent  = ind.disp>0 ? ind.uf.toFixed(1)+'%' : '—';
+    if(dfhEl) dfhEl.textContent = fmtH(hsDF)+' parada';
+    if(ufhEl) ufhEl.textContent = fmtH(hsUF)+' parada';
     if(hpEl) hpEl.textContent=fmtH(hpReal)+' prod';
     if(hsEl) hsEl.textContent=fmtH(hsReal)+' parada';
+    return { df: ind.df, uf: ind.disp>0 ? ind.uf : null };
   };
-  setDF('dp','brit'); setDF('dp','l1'); setDF('dp','l2'); setDF('dp','l3');
+  // Média DF/UF dos britadores — só os que operaram no dia
+  (function mediaBritadores() {
+    const ops = [setDF('dp','brit'), setDF('dp','brit2')].filter(Boolean);
+    const dfM = ops.length ? ops.reduce((a,o)=>a+o.df,0)/ops.length : null;
+    const ufs = ops.filter(o=>o.uf!=null);
+    const ufM = ufs.length ? ufs.reduce((a,o)=>a+o.uf,0)/ufs.length : null;
+    const eDF = document.getElementById('dpDFBritMed'), eUF = document.getElementById('dpUFBritMed');
+    if (eDF) { eDF.textContent = dfM!=null ? dfM.toFixed(1)+'%' : '—'; eDF.style.color = dfM==null ? '#888' : dfM>=85?'#4caf50':dfM>=60?'#ffc107':'#f44336'; }
+    if (eUF) eUF.textContent = ufM!=null ? ufM.toFixed(1)+'%' : '—';
+    const txt = ops.length===2 ? 'média 01 e 02' : ops.length===1 ? 'só 1 britador operou' : '';
+    ['dpBritMedSub','dpBritMedSub2'].forEach(i => { const e=document.getElementById(i); if(e) e.textContent = txt; });
+  })();
+  setDF('dp','l1'); setDF('dp','l2'); setDF('dp','l3');
 
   // ── MENSAL ─────────────────────────────────────────────────────────────────
   const mes = data.slice(0,7); // "2026-06"
@@ -4153,8 +4299,9 @@ function renderDashProd() {
       // reintroduziria o mesmo problema que prodEfetiva() já resolve.
       // TOTAL_DIA_BRIT só cobre a parte com balança lançada; turno ainda
       // aberto entra como estimativa (mesma regra das Linhas 1/2/3).
-      if (key === 'brit' && TOTAL_DIA_BRIT[d] != null) {
-        bal += TOTAL_DIA_BRIT[d];
+      const _tdb = (TOTAL_DIA_BRIT_K[key] || {})[d];
+      if (_tdb != null) {
+        bal += _tdb;
         if (d !== _hojeMsStr) {
           if (!pe.dClosed) est += pe.pD;
           if (!pe.nClosed) est += pe.pN;
@@ -4173,7 +4320,7 @@ function renderDashProd() {
     });
     return {bal, est};
   }
-  const _accBrit=_mesAcc('brit'), _accL1=_mesAcc('l1'), _accL2=_mesAcc('l2'), _accL3=_mesAcc('l3');
+  const _accB1=_mesAcc('brit'), _accB2=_mesAcc('brit2'), _accBrit={bal:_accB1.bal+_accB2.bal, est:_accB1.est+_accB2.est}, _accL1=_mesAcc('l1'), _accL2=_mesAcc('l2'), _accL3=_mesAcc('l3');
   const mBritBalanca=_accBrit.bal, mL1Balanca=_accL1.bal, mL2Balanca=_accL2.bal, mL3Balanca=_accL3.bal;
   const mBritEst=_accBrit.est,     mL1Est=_accL1.est,     mL2Est=_accL2.est,     mL3Est=_accL3.est;
   const mMesTemEst = mBritEst>0 || mL1Est>0 || mL2Est>0 || mL3Est>0;
@@ -4229,7 +4376,7 @@ function renderDashProd() {
       data: {
         labels: dadosMes.map(r=>r.data.slice(8)+'/'+r.data.slice(5,7)),
         datasets: [
-          {label:'Britagem', data:dadosMes.map(r=>kgToT(r.brit)), borderColor:'#e8a020', backgroundColor:'transparent', tension:0.3, pointRadius:2, borderWidth:1.5},
+          {label:'Britagem', data:dadosMes.map(r=>kgToT(r.brit + (r.brit2||0))), borderColor:'#e8a020', backgroundColor:'transparent', tension:0.3, pointRadius:2, borderWidth:1.5},
           {label:'Britador Móvel', data:dadosMes.map(r=>(BRIT_MOVEL[r.data] ? BRIT_MOVEL[r.data].prod : null)), borderColor:'#ff7043', backgroundColor:'transparent', tension:0.3, pointRadius:2, borderWidth:1.5, spanGaps:true},
           {label:'L1', data:dadosMes.map(r=>kgToT(r.l1)), borderColor:'#4a90d9', backgroundColor:'transparent', tension:0.3, pointRadius:2, borderWidth:1.5},
           {label:'L2', data:dadosMes.map(r=>kgToT(r.l2)), borderColor:'#9b59b6', backgroundColor:'transparent', tension:0.3, pointRadius:2, borderWidth:1.5},
@@ -4308,8 +4455,8 @@ function renderDashProd() {
 
 
   // ── IMPACTANTES DO DIA (rodapé) ────────────────────────────────────────────
-  const SECOES = {brit:'Britagem',l1:'Moagem L1',l2:'Moagem L2',l3:'Moagem L3'};
-  const SECAO_COR = {brit:'#e8a020',l1:'#4a90d9',l2:'#9b59b6',l3:'#4caf50'};
+  const SECOES = {brit:'Britador 01',brit2:'Britador 02',l1:'Moagem L1',l2:'Moagem L2',l3:'Moagem L3'};
+  const SECAO_COR = {brit:'#e8a020',brit2:'#ffb74d',l1:'#4a90d9',l2:'#9b59b6',l3:'#4caf50'};
   const COR_TIPO = {'Corretiva mecânica':'#ffc107','Corretiva elétrica':'#f44336','Preventiva':'#4a90d9','Troca de componente de desgaste':'#26a69a','Operacional':'#ff7043'};
 
   // Filtros do rodapé
