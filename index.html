@@ -1413,13 +1413,21 @@ function tipoMotivo(m) {
 }
 
 /* ── DF x UF ──
-   Paradas por "Troca de componente de desgaste" e "Operacional" impactam a
-   UTILIZAÇÃO (UF); todas as demais (corretivas, preventiva etc.) impactam a DF.
+   Quem classifica é a coluna "Quem irá atuar na manutenção?" (ver impactaUF):
+   Equipe da operação → UF; Equipe da manutenção ou em branco → DF.
      DF = (horas totais − paradas DF) / horas totais
      UF = horas produzindo / (horas totais − paradas DF)                        */
 function ehParadaUF(tipo) {
   const u = String(tipo||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().trim();
   return /^TROCA DE COMPONENTE/.test(u) || /^OPERACIONAL/.test(u);
+}
+// Regra principal: coluna "Quem irá atuar na manutenção?"
+//   Equipe da operação  → impacta a UF
+//   Equipe da manutenção → impacta a DF
+//   em branco → impacta a DF
+function impactaUF(tipo, quem) {
+  const q = String(quem==null?'':quem).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+  return /OPERA/.test(q);
 }
 // total = horas da base; hsDF = paradas que impactam a DF; hp = horas produzindo
 function calcDFUF(total, hsDF, hp) {
@@ -2000,6 +2008,9 @@ function handleFile(f, keepView) {
         const C = { ...COLS[key], col100: null };
         const i100 = cab.findIndex(h => h.includes('100%'));
         if (i100 >= 0) C.col100 = i100;
+        // "Quem irá atuar na manutenção?" (Dez/2026): Operação → UF, Manutenção → DF
+        const iQuem = cab.findIndex(h => h.includes('ATUAR'));
+        C.colQuem = iQuem >= 0 ? iQuem : null;
         const iEquip = cab.indexOf('EQUIPAMENTO');
         const desloc = iEquip >= 0 ? iEquip - C.equip : 0;
         if (desloc) {
@@ -2008,8 +2019,8 @@ function handleFile(f, keepView) {
         }
         COLS[key] = C;
       });
-      // "Não" = a linha não parou 100% → o apontamento não conta como parada.
-      // "Sim" ou em branco → conta normalmente na DF/UF.
+      // "Não" = a linha não parou 100% → o tempo entra com peso de 50%.
+      // "Sim" ou em branco → conta 100% do tempo.
       function naoParalisou(v) {
         return /^N(AO)?$/.test(String(v==null?'':v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().trim());
       }
@@ -2137,15 +2148,17 @@ function handleFile(f, keepView) {
             hasdata[chave] = true;
 
           if (!parada[chave]) parada[chave] = 0;
-          const contaParada = !(C.col100 != null && naoParalisou(r[C.col100]));
-          if (contaParada) parada[chave] += t_parada_mins;
-          if (contaParada && ehParadaUF(tipo_parada)) _paradaUF[key][chave] = (_paradaUF[key][chave]||0) + t_parada_mins;
+          // Linha NÃO parou 100% → o tempo entra com peso de 50% (parada parcial)
+          const pesoParada = (C.col100 != null && naoParalisou(r[C.col100])) ? 0.5 : 1;
+          const minsEf = t_parada_mins * pesoParada;
+          parada[chave] += minsEf;
+          if (impactaUF(tipo_parada, C.colQuem != null ? r[C.colQuem] : null)) _paradaUF[key][chave] = (_paradaUF[key][chave]||0) + minsEf;
 
           // Registra SOMENTE linhas de início (hi preenchido + tempo > 0)
           if (t_parada_mins > 0 && hi != null && (tipo_parada || equip || desc)) {
             const motivo = [tipo_parada||'', equip||'', desc||''].join(' ∥ ');
             if (!_mots[key][chave]) _mots[key][chave] = [];
-            _mots[key][chave].push([motivo, t_parada_mins, contaParada]); // 3º = paralisou a linha
+            _mots[key][chave].push([motivo, t_parada_mins, pesoParada]); // 3º = peso (0,5 = parada parcial)
           }
         });
 
@@ -2204,7 +2217,7 @@ function handleFile(f, keepView) {
         Object.values(mots_map).forEach(lista => {
           if (Array.isArray(lista)) {
             lista.forEach(item => {
-              if (Array.isArray(item) && item[2] !== false) { const [m,mins]=item; acc[m]=(acc[m]||0)+mins; }
+              if (Array.isArray(item) && item[2] !== false) { const [m,mins,pz]=item; acc[m]=(acc[m]||0)+mins*(typeof pz==='number'?pz:1); }
             });
           } else if (lista && typeof lista === 'object') {
             Object.entries(lista).forEach(([m,mins]) => { acc[m]=(acc[m]||0)+mins; });
@@ -2915,8 +2928,8 @@ window.irParaDashboard = function() {
 
 /* ══ TOOLTIPS ══ */
 const TIPS = {
-  df:{title:'📊 Disponibilidade Física (DF)',body:`Percentual do tempo total em que o equipamento esteve disponível para produção.\n<div class="ht-formula">DF (%) = (Horas Totais − Paradas DF) / Horas Totais × 100</div>Paradas DF: todos os apontamentos, exceto Operacional e Troca de componente de desgaste. Meta: ≥ 85%. Abaixo de 60% indica problemas críticos.`},
-  uf:{title:'⚙️ Utilização Física (UF)',body:`Percentual do tempo disponível em que o equipamento de fato produziu.\n<div class="ht-formula">UF (%) = Horas Produzindo / (Horas Totais − Paradas DF) × 100</div>É reduzida pelos apontamentos Operacional e Troca de componente de desgaste.`},
+  df:{title:'📊 Disponibilidade Física (DF)',body:`Percentual do tempo total em que o equipamento esteve disponível para produção.\n<div class="ht-formula">DF (%) = (Horas Totais − Paradas DF) / Horas Totais × 100</div>Paradas DF: apontamentos em que a <b>Equipe da manutenção</b> atua ou em que a coluna "Quem irá atuar" ficou em branco. Meta: ≥ 85%. Abaixo de 60% indica problemas críticos.`},
+  uf:{title:'⚙️ Utilização Física (UF)',body:`Percentual do tempo disponível em que o equipamento de fato produziu.\n<div class="ht-formula">UF (%) = Horas Produzindo / (Horas Totais − Paradas DF) × 100</div>É reduzida apenas pelos apontamentos em que a <b>Equipe da operação</b> atua.`},
   hp:{title:'✅ Horas Produzindo',body:`Total de horas com produção registrada (t > 0) no período.\n<div class="ht-formula">Horas Prod. = Σ horas com prod > 0</div>`},
   hs:{title:'🔴 Horas Parada',body:`Total de horas com produção zero registrada.\n<div class="ht-formula">Horas Parada = Σ horas com prod = 0</div>`},
   mtbf:{title:'⏱ MTBF',body:`Mean Time Between Failures — tempo médio entre falhas consecutivas. Quanto maior, mais confiável.\n<div class="ht-formula">MTBF = Horas Produzindo / Nº de interrupções</div>`},
